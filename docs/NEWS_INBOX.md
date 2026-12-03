@@ -63,3 +63,9 @@ A Cursor planning agent should review these items and fold the useful ones into 
 **Tasks for the planning agent**
 
 - [ ] Use Gradle 9.9.3 rather than 9.9.2 when doing the open wrapper bump — 9.9.3 has the same security fixes plus a Windows startup regression fix, so one bump covers both. Label: `[AGENT][LOCAL]` · Priority: P3 · https://github.com/gradle/gradle/releases/tag/v9.9.3 (BUILD_PLAN row left unchanged)
+
+## 2026-12-03
+
+**News and updates**
+
+- Kotlin [2.5.0](https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/) is stable (Dec 2, [release](https://github.com/JetBrains/kotlin/releases/tag/v2.5.0)): Kotlin/Wasm Stable, Swift export Beta with a new DSL, Xcode 27 support, and a minimum Android Gradle plugin of 8.8.2 ([What's new](https://kotlinlang.org/docs/whatsnew25.html)). News only: the open 11-26 P3 (Kotlin 2.3.21 → 2.4.21 plus a 2.5.0-RC2 smoke test) can smoke-test 2.5.0 stable instead of the RC; the Compose Multiplatform examples (1.9.0) pair with any newer Kotlin because the latest Compose Multiplatform always supports the latest Kotlin ([compatibility](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html)).
