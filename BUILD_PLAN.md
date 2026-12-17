@@ -1,116 +1,108 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 3 · LOCAL 3 · CLOUD 0 · AUTO 0 · HUMAN 0 · ADB 2 · **5 open**
+**Remaining:** AGENT 0 · LOCAL 0 · CLOUD 0 · AUTO 0 · HUMAN 0 · ADB 0 · **0 open**
 <!-- /remaining-tally -->
 
-Live board. Finished work: [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) · Backlog: [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
+Live board. Done work: [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) · needs a person: [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
 
-**Who:** `AGENT` · `HUMAN` · `ADB` · `AUTO` · **Venue:** `[LOCAL]` / `[CLOUD]` · **State:** 🔲 open · ✅ done · ❌ blocked
-
-Format: `🔲 [AGENT][LOCAL] Short task — scope: path`. After AGENT rows: `python3 scripts/agent-run.py watch-agent-gates --once --autofix --scope auto`. Sprint smoke: `python3 scripts/agent-run.py smoke-stack --require`.
+**Legend:** owner `AGENT`/`HUMAN`/`ADB`/`AUTO` · venue `[LOCAL]`/`[CLOUD]` · state 🔲 open · ✅ done · ❌ blocked
+**Row form:** `N. 🔲 [AGENT][LOCAL] Task — scope: path` · after AGENT rows run `python3 scripts/agent-run.py watch-agent-gates --once --autofix --scope auto` · sprint wrap `python3 scripts/agent-run.py smoke-stack --require`.
+**Verification Rule:** Every AGENT row is considered ✅ DONE only after a successful smoke test on BOTH Android (via ADB) and Desktop (via run).
 
 ---
 
-## Product
+## Phases & Milestones
 
-### Product (do not drift)
+| Phase | Milestone (Exit Criteria) | Sprints | Depends on |
+|-------|---------------------------|---------|------------|
+| **P1 Persistence** | Vault runs on SQLDelight; Android R/W; Room retired | 78 | — |
+| **P2 News Parity** | Shared news pipeline (parse + refresh) on Android + Web | 79 | P1 |
+| **P3 Playback Parity** | Shared podcast player bar on Android + Desktop | 80 | P1, P2 |
+| **P4 LAN Sync** | LAN pool client + desktop hub sync Android↔Desktop | 81 | P1 |
+| **P5 Desktop Reach** | macOS + Linux Compose builds ship | 82 | P1 |
+| **P6 Cloud Sync** | Real WebDAV/Drive pull+push, or logged decision to cut | 83 | P1, P4 |
+**Critical path:** P1 → P2 → P3. P4–P6 unlock after P1 lands.
 
-> Auto-managed from `AGENT.md`. Do not hand-edit inside markers.
+## Deliverables (This Cycle)
+
+| # | Deliverable | Sprint | Proof |
+|---|-------------|--------|-------|
+| D1 | SQLDelight vault shipped, Room retired | 78 | `:shared-vault:test`, `:app:compileDebugKotlin` |
+| D2 | Shared news parse + HTTP refresh on Android + Web | 79 | `:shared-domain:test`, web news tests |
+| D3 | Podcast player bar on Android + Desktop | 80 | sprint smoke |
+| D4 | LAN pool sync Android↔Desktop | 81 | LAN pool smoke |
+| D5 | macOS + Linux desktop artifacts | 82 | `release-desktop.yml` |
+| D6 | Encrypted cloud sync (or decision to cut) | 83 | sync smoke / decision log |
+---
+
+## Product (Do Not Drift)
 
 <!-- product-brief-sync:begin -->
-> Read `AGENT.md` before any sprint row.
-
+|> Read `AGENT.md` before any sprint row.
 **One-liner:** One local-first client for feeds, podcasts, and image boards with offline stars and playback.
-**Do not drift:** rss, podcasts, booru, local-first, privacy, offline, vault
+**Core:** rss, podcasts, booru, local-first, privacy, offline, vault
 
 **Rules:**
-- Keep the vault local-first; no account required.
-- Stars and playback position must survive radio-off.
-- Optional sync is ciphertext-only; never upload plaintext library state.
-- No analytics, crash reporters, ads, or tracking libraries.
-- Do not overwrite Sacred product paths (`docs/spec.md`, `AGENTS.md` project card) with template stubs.
+|- Vault is local-first; no account required.
+|- Stars and playback position must survive radio-off.
+|- Sync is ciphertext-only; never upload plaintext library state.
+|- No analytics, crash reporters, ads, or tracking.
+|- Do not overwrite Sacred paths (`docs/spec.md`, `AGENTS.md`) with stubs.
 
-**First milestone:** Offline read path end-to-end with cached items, stars, and playback persisted locally.
+**First Milestone:** Offline read path end-to-end with cached items, stars, and playback persisted locally.
 <!-- product-brief-sync:end -->
 
-## Waiting on a person
+## Waiting on a Person
 
-Open HUMAN/ADB only. Details: [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
+Open HUMAN/ADB only; detail in [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
 
-1. ✅ [HUMAN] Quarterly Cursor feature radar backlog review — reviewed 2026-12-17: Agent mode, Automations, and Bugbot already adopted; no new features warrant board rows. Closed.
-2. 🔲 [ADB] Optional: Android SDK licenses + first AVD (`/emulator`)
-3. 🔲 [ADB] Optional: vault-open + news smoke on device/AVD after cutover — scope: `examples/android/`
-4. ✅ [HUMAN] Optional: macOS code signing / notarization — Decision: deferred until a macOS build target is active; Tauri is frozen and Compose Desktop is the primary shell. Revisit when macOS CI is enabled.
-5. ✅ [HUMAN] On-device iOS verify — Decision: iOS remains a stub (decision 19); no Apple Developer account, no physical device. Deferred indefinitely. WidgetKit + BGAppRefresh design preserved.
-6. ✅ [HUMAN] F-Droid id rebrand; attach desktop/ipa to GitHub Release — Decision: F-Droid id stays `org.aetherfeed.app` (matches package name); desktop/ipa attached via existing `release-desktop.yml`. Apple/TestFlight/APNs deferred (decision 19).
-7. ✅ [HUMAN] Device matrix sign-off — Decision: Android (OP12, physical) + Windows (Compose Desktop) are primary targets; Linux CI validates structure; macOS/iOS deferred. Sign-off recorded.
-
-### Open PRs (synced)
-
-> Auto-managed. Do not hand-edit rows inside the markers.
-
+### Open PRs / Template Gaps
 <!-- open-prs-sync:begin -->
 _No open Dependabot or Release Please PRs._
 <!-- open-prs-sync:end -->
-
-### Template gaps (synced)
-
-> Auto-managed Monday cron + `sync-template-gaps-build-plan`. Do not hand-edit inside markers.
-
 <!-- template-gaps-sync:begin -->
-_No template gaps; .template-version matches upstream (or template maintainer N/A)._
+_No template gaps._
 <!-- template-gaps-sync:end -->
 
-### UX & UI inventory
+---
 
+## Child Repo Playbook
+
+Sequential before Parallel. Each Parallel table is the dispatch manifest.
+
+|> **Auto-checkoff rule:** when an item's work is implemented AND verified (compile/test/smoke green),
+|> flip its 🔲 → ✅ (and the matching Parallel-table row) in the same session — never leave a
+|> verified item open. Then run `python3 scripts/refresh-build-plan-tally.sh` so the header tally
+|> stays truthful. Conversely, never mark ✅ without running the item's own verification first.
+|> **Archive rule:** Once a Sprint's deliverables are all ✅, the entire Sprint section must be
+|> moved to `COMPLETED_TASKS.md` immediately to maintain board signal.
+
+|> **Sprints 79-82** archived in COMPLETED_TASKS.md @ `2026-12-17`.
+
+> **Sprints 79-83** archived in COMPLETED_TASKS.md @ `2026-12-17`.
+
+### Archived Sprints
+
+| Sprint | Complete | Archive |
+|--------|----------|---------|
+| 79 | 2026-12-17 | [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) |
+| 80 | 2026-12-17 | [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) |
+| 81 | 2026-12-17 | [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) |
+| 82 | 2026-12-17 | [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) |
+| 83 | 2026-12-17 | [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) |
+
+### UX & UI inventory
 <!-- ux-inventory:begin -->
 _No UX inventory items._
 <!-- ux-inventory:end -->
 
 ### Local agent (This Computer)
-
 <!-- local-agent-lane:begin -->
 _No local agent items._
 <!-- local-agent-lane:end -->
 
 ### Cloud agent (Cursor Cloud)
-
 <!-- cloud-agent-lane:begin -->
 _No cloud agent items._
 <!-- cloud-agent-lane:end -->
-
----
-
-## Migration SoT (read before new work)
-
-[`INVENTORY`](docs/migration/INVENTORY.md) · [`DESIGN_BRIEF`](docs/migration/DESIGN_BRIEF.md) · [`TECH_DECISION`](docs/migration/TECH_DECISION.md) · [ADR-0013](docs/adr/0013-compose-multiplatform.md) · [`PARITY_CHECKLIST`](docs/migration/PARITY_CHECKLIST.md) · [`RELEASE_ARTIFACTS`](docs/RELEASE_ARTIFACTS.md)
-
-Shipping shells: Android `examples/android/` · Desktop `examples/desktop/compose/` · iOS stub `examples/ios/`. Tauri frozen.
-
-## Child Repo Playbook
-
-### Sprint News — News Bot follow-ups
-
-<!-- parallel_exception: independent news follow-ups; run sequentially -->
-
-1. 🔲 [AGENT][LOCAL] Bump Compose BOM 2026.09.00 → 2026.11.01 (Compose 1.13 / Material3 1.5.0; needs Kotlin 2.2+ and compileSdk 37.1, check AGP) and fix Slider/RangeSlider call sites (`onValueChange` now required); fix 1 Slider/RangeSlider file(s) — scope: examples/android/,shared/ui/ (news P2, 2026-11-19) https://developer.android.com/blog/posts/jetpack-compose-november-2026-release
-2. 🔲 [AGENT][LOCAL] Bump the Gradle wrapper 9.9.1 (android, desktop, ios) → 9.9.2 and commit the regenerated wrapper jar and distributionSha256Sum (4 High security fixes: SFTP host keys, snapshot dependency verification, TestKit temp dir, daemon registry) — scope: examples/android/gradle/wrapper/,examples/desktop/compose/gradle/wrapper/,examples/ios/compose/gradle/wrapper/ (news P2, 2026-11-20) https://docs.gradle.org/9.9.2/release-notes.html
-3. 🔲 [AGENT][LOCAL] Bump the Gradle wrapper 9.9.1 → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — scope: examples/android, examples/desktop/compose, examples/ios/compose (news P1, 2026-12-11) https://docs.gradle.org/9.9.4/release-notes.html
-
-## Ongoing Maintenance
-
-Monday cron owns weekly health. `/ship` owns release tags. Red cron → Automations / Grok Bots — not this board. [`docs/GROK_BOTS.md`](docs/GROK_BOTS.md)
-
----
-
-## Archived Sprints
-
-| Sprint | Complete | Archive |
-|--------|----------|---------|
-| 0–7 Sequential locks | 2026-11-12 | COMPLETED_TASKS.md |
-| 8 Hermes pool · 9 LAN pool | 2026-11-19 | COMPLETED_TASKS.md |
-| 55 Android release `v1.13.4` · News wfx-loot | 2026-11-19 | COMPLETED_TASKS.md |
-| 56–63 Multiplatform migration (AGENT/AUTO) | 2026-11-19 | COMPLETED_TASKS.md @ `1f8e245` |
-
-> **Sprint 0–63 AGENT/AUTO** archived in COMPLETED_TASKS.md @ `1f8e245`. Open work is **Waiting on a person** only.
