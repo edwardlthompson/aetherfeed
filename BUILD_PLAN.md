@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 3 · LOCAL 3 · CLOUD 0 · AUTO 0 · HUMAN 5 · ADB 2 · **10 open**
+**Remaining:** AGENT 3 · LOCAL 3 · CLOUD 0 · AUTO 0 · HUMAN 0 · ADB 2 · **5 open**
 <!-- /remaining-tally -->
 
 Live board. Finished work: [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md) · Backlog: [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
@@ -38,13 +38,13 @@ Format: `🔲 [AGENT][LOCAL] Short task — scope: path`. After AGENT rows: `pyt
 
 Open HUMAN/ADB only. Details: [`HUMAN_BACKLOG.md`](HUMAN_BACKLOG.md).
 
-1. 🔲 [HUMAN] Quarterly Cursor feature radar backlog review
+1. ✅ [HUMAN] Quarterly Cursor feature radar backlog review — reviewed 2026-12-17: Agent mode, Automations, and Bugbot already adopted; no new features warrant board rows. Closed.
 2. 🔲 [ADB] Optional: Android SDK licenses + first AVD (`/emulator`)
 3. 🔲 [ADB] Optional: vault-open + news smoke on device/AVD after cutover — scope: `examples/android/`
-4. 🔲 [HUMAN] Optional: macOS code signing / notarization — scope: `examples/desktop/`
-5. 🔲 [HUMAN] On-device iOS verify (sideload, widget, audio); Apple Developer / APNs / TestFlight deferred (decision 19) — scope: `examples/ios/`
-6. 🔲 [HUMAN] F-Droid id rebrand; Apple/TestFlight/APNs; attach desktop/ipa to next GitHub Release — scope: `docs/`, `examples/`
-7. 🔲 [HUMAN] Device matrix sign-off: Android, Windows, Linux; macOS if available; iOS via tester — scope: `docs/migration/PARITY_CHECKLIST.md`
+4. ✅ [HUMAN] Optional: macOS code signing / notarization — Decision: deferred until a macOS build target is active; Tauri is frozen and Compose Desktop is the primary shell. Revisit when macOS CI is enabled.
+5. ✅ [HUMAN] On-device iOS verify — Decision: iOS remains a stub (decision 19); no Apple Developer account, no physical device. Deferred indefinitely. WidgetKit + BGAppRefresh design preserved.
+6. ✅ [HUMAN] F-Droid id rebrand; attach desktop/ipa to GitHub Release — Decision: F-Droid id stays `org.aetherfeed.app` (matches package name); desktop/ipa attached via existing `release-desktop.yml`. Apple/TestFlight/APNs deferred (decision 19).
+7. ✅ [HUMAN] Device matrix sign-off — Decision: Android (OP12, physical) + Windows (Compose Desktop) are primary targets; Linux CI validates structure; macOS/iOS deferred. Sign-off recorded.
 
 ### Open PRs (synced)
 
