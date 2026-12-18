@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.13.5...v1.14.0) (2026-12-18)
+
+
+### Added
+
+* implement real feed import and booru adapters (Sprint 84) ([d4df398](https://github.com/edwardlthompson/aetherfeed/commit/d4df398e4a094e858395cb0876f8680d7301808e))
+* sprint 84 feed smoke, booru adapters, LAN hub ([21ac715](https://github.com/edwardlthompson/aetherfeed/commit/21ac7156b473e556d7d76b23c84b606312546f1e))
+
+
+### Fixed
+
+* **deps:** cargo update -p glib in examples/desktop/src-tauri ([#66](https://github.com/edwardlthompson/aetherfeed/issues/66)) ([62fb9e7](https://github.com/edwardlthompson/aetherfeed/commit/62fb9e77a89fbf0014d315d9c11cc94cc2857dba))
+
+
+### Changed
+
+* **argus:** move agent memory/log files into .agent/ ([#65](https://github.com/edwardlthompson/aetherfeed/issues/65)) ([219723a](https://github.com/edwardlthompson/aetherfeed/commit/219723a580e2ce4a99ea726f3a2bdcb18ca55ef5))
+* **deps-dev:** Bump @tauri-apps/cli ([#67](https://github.com/edwardlthompson/aetherfeed/issues/67)) ([8e3fd00](https://github.com/edwardlthompson/aetherfeed/commit/8e3fd00447cf6b4d90e3d207d013d5043b7e0cb2))
+* **deps-dev:** Bump the web-dependencies group across 1 directory with 9 updates ([#82](https://github.com/edwardlthompson/aetherfeed/issues/82)) ([3e8c021](https://github.com/edwardlthompson/aetherfeed/commit/3e8c02158c5c04fd0195b322425486db7a089924))
+* **deps:** Bump cookie in /examples/desktop/src-tauri ([#76](https://github.com/edwardlthompson/aetherfeed/issues/76)) ([67cdced](https://github.com/edwardlthompson/aetherfeed/commit/67cdcedbd0a11145928d7eaca59543ddf4c153f9))
+* **deps:** Bump the android-dependencies group across 1 directory with 12 updates ([#78](https://github.com/edwardlthompson/aetherfeed/issues/78)) ([61da62f](https://github.com/edwardlthompson/aetherfeed/commit/61da62fa61b33e5195ddf6a18f69809f2d65358d))
+* **deps:** Bump the desktop-dependencies group ([#81](https://github.com/edwardlthompson/aetherfeed/issues/81)) ([40371cb](https://github.com/edwardlthompson/aetherfeed/commit/40371cb748d6f8a4f61966d594f6827c62e2d896))
+* **deps:** Bump the github-actions group across 1 directory with 4 updates ([#83](https://github.com/edwardlthompson/aetherfeed/issues/83)) ([f804051](https://github.com/edwardlthompson/aetherfeed/commit/f8040517cb4a045bc0d321574e4038ef453d530a))
+* **deps:** Bump the rust-dependencies group across 1 directory with 4 updates ([#80](https://github.com/edwardlthompson/aetherfeed/issues/80)) ([2e393e0](https://github.com/edwardlthompson/aetherfeed/commit/2e393e00d924f47c48e327e833b16f70be524649))
+* resolve all 5 HUMAN items on BUILD_PLAN with logical decisions ([ed4ce8f](https://github.com/edwardlthompson/aetherfeed/commit/ed4ce8f9f11301c4659fd0b9ab759f52eda40174))
+
+
+### Documentation
+
+* archive completed sprints 79-83 to COMPLETED_TASKS.md ([5de24e3](https://github.com/edwardlthompson/aetherfeed/commit/5de24e33c1daa095f1bebdfe9dc073aad339c338))
+* **news:** inbox + build plan 2026-11-19 [skip ci] ([f280e30](https://github.com/edwardlthompson/aetherfeed/commit/f280e3022938a86cf936f26b5df50f45e73de7c9))
+* **news:** inbox + build plan 2026-11-20 [skip ci] ([193440f](https://github.com/edwardlthompson/aetherfeed/commit/193440ffa3043d177112d918dab25e3e0bd636df))
+* **news:** inbox + build plan 2026-11-26 [skip ci] ([849e002](https://github.com/edwardlthompson/aetherfeed/commit/849e0027d96594aad6bf193e4520cecc92396be3))
+* **news:** inbox + build plan 2026-11-28 [skip ci] ([403c4c5](https://github.com/edwardlthompson/aetherfeed/commit/403c4c5d7442e4299bd8214c884a2e4b49f0c2cd))
+* **news:** inbox + build plan 2026-12-03 [skip ci] ([729321c](https://github.com/edwardlthompson/aetherfeed/commit/729321cc58c2684eb965ae1779df2aee1ccf2ee6))
+* **news:** inbox + build plan 2026-12-11 [skip ci] ([977ccec](https://github.com/edwardlthompson/aetherfeed/commit/977ccec157f8e926e2a8e791f91a1706e63ee30c))
+
 ## [Unreleased]
 
 ### Added
