@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection>
+  <board name="general" id="1">
+    <post id="p1" user="iris">Hello from the simulated booru</post>
+    <post id="p2" user="edward">Testing project structure</post>
+  </board>
+</collection>

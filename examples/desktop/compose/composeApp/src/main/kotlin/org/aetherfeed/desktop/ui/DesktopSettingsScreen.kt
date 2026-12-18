@@ -31,8 +31,8 @@ import org.aetherfeed.shared.domain.ArticleTarget
 import org.aetherfeed.shared.domain.ImagePolicy
 import org.aetherfeed.shared.domain.ReaderScale
 import org.aetherfeed.shared.domain.ReaderSettings
+import org.aetherfeed.shared.domain.DonationsConfig
 
-/** Field order matches DESIGN_BRIEF §6 (Hermes block omitted on desktop). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DesktopSettingsScreen(
@@ -50,6 +50,13 @@ fun DesktopSettingsScreen(
     onReaderImages: (ImagePolicy) -> Unit,
     onLanSave: (hubUrl: String, passphrase: String) -> Unit,
     onLanSync: () -> Unit,
+    remoteEnabled: Boolean,
+    remoteUrl: String,
+    onRemoteToggle: (Boolean) -> Unit,
+    installedFormat: String = "Compose Desktop (JVM)",
+    updateStatus: String = "No updates found",
+    donations: DonationsConfig = DonationsConfig(),
+    releaseNotes: String = "",
     onAboutOpen: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -97,11 +104,11 @@ fun DesktopSettingsScreen(
         }
         Text("Text size", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
-            listOf(ReaderScale.MIN, 1.0f, 1.15f, 1.3f, 1.45f, ReaderScale.MAX).forEach { scale ->
+            listOf(ReaderScale.MIN, 1.0f, 1.15f, 1.3f, 1.45f, ReaderScale.MAX).forEach { laScale ->
                 FilterChip(
-                    selected = abs(readerSettings.bodyScale - scale) < 0.01f,
-                    onClick = { onReaderScale(scale) },
-                    label = { Text("${(scale * 100).toInt()}%") },
+                    selected = abs(readerSettings.bodyScale - laScale) < 0.01f,
+                    onClick = { onReaderScale(laScale) },
+                    label = { Text("${(laScale * 100).toInt()}%") },
                 )
             }
         }
@@ -140,6 +147,16 @@ fun DesktopSettingsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
             OutlinedButton(onClick = { onLanSave(hubDraft, passDraft) }) { Text("Save LAN settings") }
             Button(onClick = onLanSync) { Text("Sync now") }
+        }
+        Text("Remote control", style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Control this app from another device via this PC's browser. " +
+            "Loopback only — bound to 127.0.0.1, never exposed to the network.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
+            Text("Remote control: $remoteUrl", modifier = Modifier.weight(1f))
+            Switch(checked = remoteEnabled, onCheckedChange = onRemoteToggle)
         }
         OutlinedButton(onClick = onAboutOpen) { Text("About") }
         Button(onClick = onBack) { Text("Close settings") }

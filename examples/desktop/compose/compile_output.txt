@@ -1,0 +1,35 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :composeApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :composeApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :composeApp:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :composeApp:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :composeApp:generateResourceAccessorsForMain SKIPPED
+> Task :composeApp:generateActualResourceCollectorsForMain SKIPPED
+> Task :composeApp:generateComposeResClass SKIPPED
+> Task :shared-domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared-domain:compileKotlin UP-TO-DATE
+> Task :shared-domain:compileJava NO-SOURCE
+> Task :shared-domain:processResources NO-SOURCE
+> Task :shared-domain:classes UP-TO-DATE
+> Task :shared-domain:jar UP-TO-DATE
+> Task :shared-vault:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared-vault:generateMainVaultDatabaseInterface UP-TO-DATE
+> Task :shared-vault:compileKotlin UP-TO-DATE
+> Task :shared-vault:compileJava NO-SOURCE
+> Task :shared-vault:processResources NO-SOURCE
+> Task :shared-vault:classes UP-TO-DATE
+> Task :shared-vault:jar UP-TO-DATE
+
+> Task :composeApp:compileKotlin
+
+> Task :composeApp:compileKotlin FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/edwar/AetherFeed/examples/desktop/compose/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+6 actionable tasks: 1 executed, 5 up-to-date

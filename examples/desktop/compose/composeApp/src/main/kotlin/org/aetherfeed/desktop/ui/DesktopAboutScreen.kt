@@ -21,6 +21,8 @@ fun DesktopAboutScreen(
     updateStatus: String,
     donations: DonationsConfig,
     onBack: () -> Unit,
+    releaseNotes: String = "",
+    remoteUrl: String = "",
 ) {
     Column(
         modifier =
@@ -34,6 +36,16 @@ fun DesktopAboutScreen(
         Text("Version $version")
         Text("Format: $installedFormat")
         Text(updateStatus)
+        if (remoteUrl.isNotBlank()) {
+            Text("Remote control: $remoteUrl", style = MaterialTheme.typography.bodyMedium)
+        }
+        if (releaseNotes.isNotBlank()) {
+            Text("Latest release notes", style = MaterialTheme.typography.titleMedium)
+            Text(releaseNotes, style = MaterialTheme.typography.bodyMedium)
+        }
+        Button(onClick = { DesktopUpdateCheck.openReleasesInBrowser() }) {
+            Text("View releases & changelog")
+        }
         Text(
             "Encrypted vault export will ship in a later row — local-only for now.",
             style = MaterialTheme.typography.bodyMedium,

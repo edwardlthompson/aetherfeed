@@ -7,9 +7,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import org.aetherfeed.app.domain.LibraryRepository
-import org.aetherfeed.app.news.DefaultNewsRepository
+
 import org.aetherfeed.app.news.ReaderPrefs
-import org.aetherfeed.app.news.NewsRepository
 import org.aetherfeed.app.sync.FeedChangeNotifier
 import org.aetherfeed.app.sync.LanPoolPrefs
 import org.aetherfeed.app.sync.LanPoolSync
@@ -62,13 +61,5 @@ object SubscriptionPoolModule {
         library: LibraryRepository,
     ): ReadReceiptSync = ReadReceiptSync(context, library)
 
-    @Provides
-    @Singleton
-    fun provideNewsRepository(
-        library: LibraryRepository,
-        notifier: FeedChangeNotifier,
-    ): NewsRepository =
-        DefaultNewsRepository(library) {
-            notifier.notifyChanged()
-        }
+
 }

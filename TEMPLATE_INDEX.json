@@ -1422,6 +1422,13 @@
       "owner": "maintainer"
     },
     {
+      "path": "scripts/check-release-artifact-matrix.sh",
+      "purpose": "Validate docs/RELEASE_ARTIFACTS.md matrix against workflows",
+      "read_when": "release",
+      "update_when": "milestone_boundary",
+      "owner": "maintainer"
+    },
+    {
       "path": "scripts/purge-ephemeral.sh",
       "purpose": "Safe dry-run purge of gitignored untracked files",
       "read_when": "contributing",

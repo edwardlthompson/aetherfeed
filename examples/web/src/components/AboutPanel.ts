@@ -63,6 +63,21 @@ export function createAboutPanel(
     panel.append(applyBtn);
   }
 
+  // GitHub-only distribution: releases + changelog live on GitHub.
+  const releasesBtn = document.createElement("button");
+  releasesBtn.type = "button";
+  releasesBtn.className = "af-about-releases";
+  releasesBtn.dataset.testid = "about-releases";
+  releasesBtn.textContent = t("about.releases");
+  releasesBtn.addEventListener("click", () => {
+    window.open(
+      "https://github.com/edwardlthompson/aetherfeed/releases",
+      "_blank",
+      "noopener,noreferrer",
+    );
+  });
+  panel.append(releasesBtn);
+
   if (state.donations.enabled && state.donations.links.length > 0) {
     const donateMsg = document.createElement("p");
     donateMsg.className = "af-about-donate-msg";

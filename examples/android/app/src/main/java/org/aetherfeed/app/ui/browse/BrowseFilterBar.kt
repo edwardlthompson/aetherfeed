@@ -11,10 +11,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -97,34 +96,42 @@ private fun SortMenu(
     onSort: (SortOrder) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value =
-                stringResource(
-                    if (sort == SortOrder.Newest) R.string.filter_sort_newest else R.string.filter_sort_oldest,
-                ),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.filter_sort)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor().width(180.dp).testTag("filter-sort"),
+    val sortLabel =
+        stringResource(
+            if (sort == SortOrder.Newest) R.string.filter_sort_newest else R.string.filter_sort_oldest,
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.filter_sort_newest)) },
-                onClick = {
-                    onSort(SortOrder.Newest)
-                    expanded = false
-                },
+    OutlinedTextField(
+        value = sortLabel,
+        onValueChange = {},
+        readOnly = true,
+        label = { Text(stringResource(R.string.filter_sort)) },
+        trailingIcon = {
+            Text(
+                text = if (expanded) "▴" else "▾",
+                modifier = Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.filter_sort_oldest)) },
-                onClick = {
-                    onSort(SortOrder.Oldest)
-                    expanded = false
-                },
-            )
-        }
+        },
+        modifier = Modifier.width(180.dp).testTag("filter-sort"),
+    )
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false },
+    ) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.filter_sort_newest)) },
+            onClick = {
+                onSort(SortOrder.Newest)
+                expanded = false
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.filter_sort_oldest)) },
+            onClick = {
+                onSort(SortOrder.Oldest)
+                expanded = false
+            },
+        )
     }
 }
 

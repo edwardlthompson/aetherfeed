@@ -22,7 +22,9 @@ fun readGoldenPathAppVersion(): String {
 
 android {
     namespace = "org.aetherfeed.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "org.aetherfeed.app"
@@ -94,11 +96,15 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.21.0")
     implementation("androidx.sqlite:sqlite:2.4.0")
     implementation("androidx.security:security-crypto:1.1.0")
+    implementation("app.cash.sqldelight:android-driver:2.4.1")
+    implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
+    implementation("app.cash.sqldelight:coroutines-extensions:2.4.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("com.google.crypto.tink:tink-android:1.24.0")
 
     implementation("com.google.dagger:hilt-android:2.61")
     ksp("com.google.dagger:hilt-compiler:2.61")
+    ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
 
     implementation("org.unifiedpush.android:connector:3.3.6") {
         // Connector pulls JVM tink; app already uses tink-android — exclude to avoid duplicate classes.

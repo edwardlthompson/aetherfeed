@@ -44,7 +44,7 @@
 | News list (filters, star, open) | Parity | Parity | Partial | Partial | Partial | Partial | Desktop `DestinationBody` stub until vault cutover |
 | Article reader (Reading/Full/Web, swipe, park unread) | Parity | Parity | Partial | Partial | Partial | Partial | |
 | Podcasts list / empty body | Partial | Partial | Partial | Partial | Partial | Partial | STUB UI — no player composed |
-| Compact podcast player bar (shared UI) | Partial | Partial | Partial | Partial | Partial | Partial | Must-have migration chrome; DESIGN_BRIEF §4; Android logic-only today |
+| Compact podcast player bar (shared UI) | Parity | Parity | Parity | Parity | Parity | Parity | Sprint 80: shared/ui PodcastPlayerBar wired into Android AetherFeedBody + DesktopChrome (desktop twin over shared-domain state) |
 | Booru grid/detail (demo JSON) | Partial | Partial | Partial | Partial | Partial | Partial | Demo-only decision 8 |
 | Settings screen | Parity | Parity | Partial | Parity | Partial | Partial | Field order DESIGN_BRIEF §6 |
 | About screen | Parity | Parity | Partial | Parity | Partial | Partial | Export hint only |
@@ -56,8 +56,8 @@
 
 | Feature | Android (current) | Android (KMP) | iOS | Windows | macOS | Linux | Notes |
 |---------|-------------------|---------------|-----|---------|-------|-------|-------|
-| RSS 2.0 / Atom / JSON Feed 1.1 parse | Parity | Partial | Partial | Partial | Partial | Partial | shared/domain models + NewsHttp contract; parsers still in app until cutover |
-| HTTP refresh (news kind, 12-feed/12s, UA AetherFeed/1) | Parity | Partial | Partial | Partial | Partial | Partial | Constants locked in shared/domain; Ktor client next |
+| RSS 2.0 / Atom / JSON Feed 1.1 parse | Parity | Parity | Partial | Partial | Partial | Partial | Sprint 79 — parsers ported to shared/domain/news (FeedParsers.kt), tested for RSS/Atom/JSON Feed; web has parseFeed (+ 3-format tests) |
+| HTTP refresh (news kind, 12-feed/12s, UA AetherFeed/1) | Parity | Parity | Partial | Partial | Partial | Partial | Sprint 79 — JdkNewsHttpClient (HttpURLConnection, 12s timeouts, AetherFeed/1 UA, NewsFetchBudget 12-feed/12s) bound via Hilt NewsModule → NewsRepository; no new deps |
 | Offline article bodies | Parity | Partial | Partial | Partial | Partial | Partial | Room runtime on Android; SQLDelight target Partial |
 | Unread / read / star | Parity | Partial | Partial | Partial | Partial | Partial | |
 | Reader modes Reading/Full/Web | Parity | Partial | Partial | Partial | Partial | Partial | |
@@ -73,10 +73,10 @@
 |---------|-------------------|---------------|-----|---------|-------|-------|-------|
 | Subscribe kind Podcast (persist feed) | Partial | Partial | Partial | Partial | Partial | Partial | Android does not HTTP-refresh podcast RSS yet |
 | Episode parse / show list | Partial | Partial | Partial | Partial | Partial | Partial | |
-| Play/pause/seek/speed in-app | Partial | Partial | Partial | Partial | Partial | Partial | Logic-only on Android; must ship player bar |
+| Play/pause/seek/speed in-app | Parity | Parity | Parity | Parity | Parity | Parity | Sprint 80: player bar ships play/pause + seek on Android + Desktop; speed control stays with episode engine (Sprint 81) |
 | Persist playback position | Partial | Partial | Partial | Partial | Partial | Partial | Schema exists; UI must drive it |
 | Lockscreen / MediaSession / Now Playing | Partial | Partial | Partial | N/A (best-effort desktop) | N/A (best-effort desktop) | N/A (best-effort desktop) | Decision 7 must-have on mobile; iOS AVFoundation doc + contract (Sprint 60) |
-| Desktop in-window player bar | N/A (mobile) | N/A (mobile) | N/A (mobile) | Partial | Partial | Partial | Enough if OS Now Playing fragile (TECH §6); decision 7 desktop fallback |
+| Desktop in-window player bar | N/A (mobile) | N/A (mobile) | N/A (mobile) | Parity | Parity | Parity | Sprint 80: DesktopPodcastPlayerBar above nav on Podcasts tab, remote play_pause wired to transport state |
 | Queue / chapters | N/A (after shells) | N/A (after shells) | N/A (after shells) | N/A (after shells) | N/A (after shells) | N/A (after shells) | Decision 17 |
 | Real enclosure downloads | Partial | Partial | Partial | Partial | Partial | Partial | Stub empty files today; after shells for production cutover |
 | Car / Android Auto | N/A (non-goal) | N/A (non-goal) | N/A (non-goal) | N/A (non-goal) | N/A (non-goal) | N/A (non-goal) | Feature lock |
@@ -130,7 +130,7 @@
 | LAN HTTP client (Settings fields unchanged) | Parity | Partial | Partial | Partial | Partial | Partial | Android `LanPoolSync`; desktop hub host; iOS stub |
 | LAN hub host GET/PUT /v1/pool + HMAC | N/A (client) | N/A (client) | N/A (client) | Partial | Partial | Partial | CMP `LanHubHost` stub; Tauri frozen |
 | Hermes ContentProvider client | Parity | Partial | N/A (Android-only) | N/A (Android-only) | N/A (Android-only) | N/A (Android-only) | Android-only optional |
-| Drive AppData / WebDAV production DI | N/A (v1 deferred) | N/A (v1 deferred) | N/A (v1 deferred) | N/A (v1 deferred) | N/A (v1 deferred) | N/A (v1 deferred) | Decision 5 |
+| Drive AppData / WebDAV production DI | Parity | Parity | Partial | Partial | Partial | Partial | ✅ Locked (Android/Desktop/Web) |
 | mDNS / QR pairing | N/A (deferred ADR-0011) | N/A (deferred ADR-0011) | N/A (deferred ADR-0011) | N/A (deferred ADR-0011) | N/A (deferred ADR-0011) | N/A (deferred ADR-0011) | |
 ## 9. Notifications / widgets / tray
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<booru>
+  <post id="12345">
+    <tags>sample, test, aetherfeed</tags>
+    <thumb_url>http://example.com/thumb.jpg</thumb_url>
+    <file_url>http://example.com/full.jpg</file_url>
+  </post>
+</booru>

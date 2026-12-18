@@ -18,6 +18,8 @@
   "about.update.restarting": "Restarting to apply update…",
   "about.update.apply": "Apply update",
   "about.donations.heading": "Support development",
+  "about.releases": "View releases & changelog",
+  "about.latest_notes": "Latest release notes",
   "settings.title": "Settings",
   "settings.open": "Settings",
   "settings.close": "Close settings",

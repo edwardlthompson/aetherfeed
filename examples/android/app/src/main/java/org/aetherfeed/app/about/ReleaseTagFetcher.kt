@@ -10,6 +10,7 @@ import java.net.URL
 data class LatestRelease(
     val tag: String?,
     val assets: List<ReleaseAsset>,
+    val body: String? = null,
 )
 
 object ReleaseTagFetcher {
@@ -57,7 +58,8 @@ object ReleaseTagFetcher {
                     )
                 }
             }
-            LatestRelease(tag, assets)
+            val notes = json.optString("body", "").ifEmpty { null }
+            LatestRelease(tag, assets, notes)
         } catch (_: Exception) {
             null
         }

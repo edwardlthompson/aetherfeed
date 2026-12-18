@@ -2,7 +2,9 @@
   "aliases": {
     "about.update.install": "about_install",
     "about.update.later": "about_later",
-    "about.update.message": "about_update_prompt_body"
+    "about.update.message": "about_update_prompt_body",
+    "about.releases": "about_view_releases",
+    "about.latest_notes": "about_latest_notes"
   },
   "web_only": [
     "booru.empty",
@@ -70,6 +72,7 @@
     "pane_booru_body",
     "pane_news_body",
     "pane_podcasts_body",
+    "play_pause",
     "settings_hermes_pool_idle",
     "settings_hermes_pool_title",
     "settings_lan_pool_hint",

@@ -3,6 +3,9 @@ package org.aetherfeed.app.news
 import org.aetherfeed.app.data.defaultUnread
 import org.aetherfeed.app.domain.Feed
 import org.aetherfeed.app.domain.LibraryRepository
+import org.aetherfeed.app.domain.ModuleKind
+import org.aetherfeed.shared.domain.NewsHttpClient
+import org.aetherfeed.shared.domain.news.FeedDocument
 
 /**
  * News boundary over [LibraryRepository]. Parsing lives in [FeedParsers];
@@ -20,13 +23,14 @@ interface NewsRepository {
 
 class DefaultNewsRepository(
     private val library: LibraryRepository,
+    private val httpClient: NewsHttpClient,
     private val onFeedsChanged: (suspend () -> Unit)? = null,
 ) : NewsRepository {
     override suspend fun listFeeds(): List<Feed> =
-        library.feeds().filter { it.kind == org.aetherfeed.app.domain.ModuleKind.News }
+        library.feeds().filter { it.kind == ModuleKind.News }
 
     override suspend fun subscribe(feed: Feed) {
-        require(feed.kind == org.aetherfeed.app.domain.ModuleKind.News)
+        require(feed.kind == ModuleKind.News)
         library.upsertFeed(feed)
         onFeedsChanged?.invoke()
     }

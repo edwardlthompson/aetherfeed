@@ -24,6 +24,8 @@ data class AboutLabels(
     val donationsHeading: String,
     val updateApply: String,
     val close: String,
+    val releases: String,
+    val latestNotes: String,
 )
 
 @Composable
@@ -33,6 +35,9 @@ fun AboutScreen(
     installedFormat: String,
     updateStatus: String,
     donations: DonationsConfig,
+    releasesUrl: String,
+    onReleasesClick: () -> Unit,
+    releaseNotes: String?,
     canApplyUpdate: Boolean,
     onApplyUpdate: () -> Unit,
     onBack: () -> Unit,
@@ -53,6 +58,14 @@ fun AboutScreen(
         Text(updateStatus)
         if (canApplyUpdate) {
             Button(onClick = onApplyUpdate) { Text(labels.updateApply) }
+        }
+        // GitHub-only distribution: releases + changelog live on GitHub.
+        if (releaseNotes != null) {
+            Text(labels.latestNotes, style = MaterialTheme.typography.titleMedium)
+            Text(releaseNotes, style = MaterialTheme.typography.bodyMedium)
+        }
+        Button(onClick = onReleasesClick) {
+            Text(text = labels.releases + " (" + releasesUrl + ")")
         }
         Text(labels.exportHint, style = MaterialTheme.typography.bodyMedium)
         if (donations.enabled && donations.links.isNotEmpty()) {

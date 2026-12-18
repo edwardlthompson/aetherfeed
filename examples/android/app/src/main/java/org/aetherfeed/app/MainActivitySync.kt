@@ -15,11 +15,12 @@ suspend fun runLibrarySyncPass(
     lanPoolSync: LanPoolSync,
     readReceiptSync: ReadReceiptSync,
     articleNotificationPoster: ArticleNotificationPoster,
+    httpClient: org.aetherfeed.shared.domain.NewsHttpClient,
 ) {
     subscriptionPoolSync.pullAndMerge()
     lanPoolSync.syncNow()
     val unreadBefore = libraryRepository.unreadCount()
-    NewsFeedRefresh.refresh(libraryRepository)
+    NewsFeedRefresh.refresh(libraryRepository, httpClient)
     notifyOnUnreadDelta(libraryRepository, unreadBefore, articleNotificationPoster)
     readReceiptSync.pullAndApply()
     lanPoolSync.syncNow()

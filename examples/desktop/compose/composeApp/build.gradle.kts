@@ -13,6 +13,9 @@ kotlin {
 dependencies {
     implementation(project(":shared-domain"))
     implementation(project(":shared-vault"))
+    implementation("io.ktor:ktor-server-core:2.3.12")
+    implementation("io.ktor:ktor-server-netty:2.3.12")
+    implementation("io.ktor:ktor-server-content-negotiation:2.3.12")
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)

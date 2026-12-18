@@ -1,0 +1,175 @@
+CREATE TABLE feeds (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  siteUrl TEXT,
+  updatedAt INTEGER NOT NULL
+);
+
+CREATE TABLE articles (
+  id TEXT NOT NULL PRIMARY KEY,
+  feedId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  publishedAt INTEGER,
+  summary TEXT,
+  localPath TEXT
+);
+
+CREATE TABLE article_bodies (
+  id TEXT NOT NULL PRIMARY KEY,
+  body TEXT NOT NULL
+);
+
+CREATE TABLE read_states (
+  targetId TEXT NOT NULL PRIMARY KEY,
+  module TEXT NOT NULL,
+  status TEXT NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+
+CREATE TABLE stars (
+  targetId TEXT NOT NULL PRIMARY KEY,
+  module TEXT NOT NULL,
+  createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE tags (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE playback (
+  episodeId TEXT NOT NULL PRIMARY KEY,
+  positionMs INTEGER NOT NULL,
+  durationMs INTEGER,
+  updatedAt INTEGER NOT NULL
+);
+
+selectAllFeeds:
+SELECT *
+FROM feeds
+ORDER BY updatedAt DESC;
+
+selectFeedById:
+SELECT *
+FROM feeds
+WHERE id = ?;
+
+insertFeed:
+INSERT OR REPLACE INTO feeds (id, title, url, kind, siteUrl, updatedAt)
+VALUES (?, ?, ?, ?, ?, ?);
+
+updateFeed:
+UPDATE feeds
+SET title = ?, url = ?, kind = ?, siteUrl = ?, updatedAt = ?
+WHERE id = ?;
+
+deleteFeedById:
+DELETE FROM feeds
+WHERE id = ?;
+
+selectArticlesByFeed:
+SELECT *
+FROM articles
+WHERE feedId = ?
+ORDER BY publishedAt DESC;
+
+selectArticleById:
+SELECT *
+FROM articles
+WHERE id = ?;
+
+insertArticle:
+INSERT OR REPLACE INTO articles (id, feedId, title, url, publishedAt, summary, localPath)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateArticle:
+UPDATE articles
+SET feedId = ?, title = ?, url = ?, publishedAt = ?, summary = ?, localPath = ?
+WHERE id = ?;
+
+deleteArticleById:
+DELETE FROM articles
+WHERE id = ?;
+
+selectArticleBodyById:
+SELECT *
+FROM article_bodies
+WHERE id = ?;
+
+insertArticleBody:
+INSERT OR REPLACE INTO article_bodies (id, body)
+VALUES (?, ?);
+
+deleteArticleBodyById:
+DELETE FROM article_bodies
+WHERE id = ?;
+
+selectAllReadStates:
+SELECT *
+FROM read_states
+ORDER BY updatedAt DESC;
+
+selectReadStateByTargetId:
+SELECT *
+FROM read_states
+WHERE targetId = ?;
+
+insertOrReplaceReadState:
+INSERT OR REPLACE INTO read_states (targetId, module, status, updatedAt)
+VALUES (?, ?, ?, ?);
+
+selectAllStars:
+SELECT *
+FROM stars
+ORDER BY createdAt DESC;
+
+selectStarByTargetId:
+SELECT *
+FROM stars
+WHERE targetId = ?;
+
+insertOrReplaceStar:
+INSERT OR REPLACE INTO stars (targetId, module, createdAt)
+VALUES (?, ?, ?);
+
+deleteStarByTargetId:
+DELETE FROM stars
+WHERE targetId = ?;
+
+selectTagById:
+SELECT *
+FROM tags
+WHERE id = ?;
+
+insertTag:
+INSERT OR REPLACE INTO tags (id, name)
+VALUES (?, ?);
+
+updateTag:
+UPDATE tags
+SET name = ?
+WHERE id = ?;
+
+deleteTagById:
+DELETE FROM tags
+WHERE id = ?;
+
+selectAllPlayback:
+SELECT *
+FROM playback
+ORDER BY updatedAt DESC;
+
+selectPlaybackByEpisodeId:
+SELECT *
+FROM playback
+WHERE episodeId = ?;
+
+insertOrReplacePlayback:
+INSERT OR REPLACE INTO playback (episodeId, positionMs, durationMs, updatedAt)
+VALUES (?, ?, ?, ?);
+
+selectAllTags:
+SELECT * FROM tags ORDER BY name;

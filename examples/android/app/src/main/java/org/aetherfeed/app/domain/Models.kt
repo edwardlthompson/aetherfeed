@@ -7,3 +7,6 @@ typealias Article = org.aetherfeed.shared.domain.Article
 typealias PodcastShow = org.aetherfeed.shared.domain.PodcastShow
 typealias Episode = org.aetherfeed.shared.domain.Episode
 typealias BooruPost = org.aetherfeed.shared.domain.BooruPost
+
+/** Sprint 79: the normalized parse result now lives in shared/domain (news pipeline cutover). */
+typealias FeedDocument = org.aetherfeed.shared.domain.news.FeedDocument

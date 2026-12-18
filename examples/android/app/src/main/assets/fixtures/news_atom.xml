@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample Atom Feed</title>
+  <link href="http://example.com/atom"/>
+  <updated>2024-01-01T00:00:00Z</updated>
+  <entry>
+    <title>Atom Entry 1</title>
+    <link href="http://example.com/atom/1"/>
+    <updated>2024-01-01T00:00:00Z</updated>
+    <summary>This is a sample entry from an Atom feed.</summary>
+    <id>atom-1</id>
+  </entry>
+</feed>

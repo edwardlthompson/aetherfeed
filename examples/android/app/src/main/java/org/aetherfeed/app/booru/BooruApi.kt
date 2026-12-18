@@ -10,6 +10,7 @@ data class BooruSource(
     val id: String,
     val baseUrl: String,
     val kind: BooruSourceKind,
+    val defaultTags: List<String> = emptyList(),
 )
 
 data class BooruSearchQuery(

@@ -1,16 +1,4 @@
 package org.aetherfeed.app.news
 
-import org.aetherfeed.app.domain.Article
-import org.aetherfeed.app.domain.Feed
-
-data class FeedDocument(
-    val feeds: List<Feed>,
-    val articles: List<Article>,
-)
-
-enum class NewsParseCode { Unsupported, Malformed, Empty }
-
-class NewsParseError(
-    val code: NewsParseCode,
-    message: String,
-) : Exception(message)
+// FeedDocument and NewsParseError now live in shared/domain (Sprint 79 news pipeline cutover).
+// They are re-exported as org.aetherfeed.app.domain.FeedDocument for app-internal callers.

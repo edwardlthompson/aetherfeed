@@ -20,6 +20,8 @@
     <string name="about_update_no_compatible">No compatible update for your install format.</string>
     <string name="about_update_restarting">Restarting to apply update…</string>
     <string name="about_update_apply">Apply update</string>
+    <string name="about_view_releases">View releases &amp; changelog</string>
+    <string name="about_latest_notes">Latest release notes</string>
     <string name="settings_title">Settings</string>
     <string name="settings_open">Settings</string>
     <string name="settings_close">Close settings</string>
@@ -52,6 +54,7 @@
     <string name="nav_news">News</string>
     <string name="nav_podcasts">Podcasts</string>
     <string name="nav_booru">Booru</string>
+    <string name="play_pause">Play or pause episode</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_news_cd">News tab</string>
     <string name="nav_podcasts_cd">Podcasts tab</string>

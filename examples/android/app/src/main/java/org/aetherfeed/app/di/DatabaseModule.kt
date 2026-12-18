@@ -36,5 +36,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideSyncProvider(): SyncProvider = LocalOnlyProvider()
+    fun provideSyncProvider(
+        @ApplicationContext context: Context
+    ): SyncProvider {
+        return LocalOnlyProvider()
+    }
+
 }

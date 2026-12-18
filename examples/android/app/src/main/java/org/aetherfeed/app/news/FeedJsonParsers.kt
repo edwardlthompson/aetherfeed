@@ -1,5 +1,9 @@
 package org.aetherfeed.app.news
 
+import org.aetherfeed.shared.domain.news.FeedDocument
+import org.aetherfeed.shared.domain.news.NewsParseCode
+import org.aetherfeed.shared.domain.news.NewsParseError
+
 import org.aetherfeed.app.domain.Article
 import org.aetherfeed.app.domain.Feed
 import org.aetherfeed.app.domain.ModuleKind

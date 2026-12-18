@@ -3,6 +3,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
         google()
+        maven { url = uri("https://plugins.gradle.org/m2/") }
+    }
+    plugins {
+        id("app.cash.sqldelight") version "2.4.1"
     }
 }
 

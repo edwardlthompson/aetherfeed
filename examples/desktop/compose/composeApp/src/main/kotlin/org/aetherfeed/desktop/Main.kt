@@ -15,20 +15,22 @@ import java.awt.SystemTray
 import java.awt.TrayIcon
 import javax.swing.ImageIcon
 import org.aetherfeed.desktop.notify.DesktopNotificationPoster
-import org.aetherfeed.desktop.sync.StubLanHubHost
+import org.aetherfeed.desktop.sync.LanHubHost
 import org.aetherfeed.desktop.ui.DesktopApp
 import org.aetherfeed.desktop.ui.theme.AetherFeedTheme
 import org.aetherfeed.desktop.ui.theme.ThemeMode
 import org.aetherfeed.desktop.unread.formatUnreadTrayLabel
-import org.aetherfeed.desktop.vault.DesktopVaultKeychain
+import org.aetherfeed.desktop.vault.DesktopVaultManager
+import org.aetherfeed.shared.vault.InMemoryVaultKeychain
 
 private const val WINDOW_WIDTH = 1100
 private const val WINDOW_HEIGHT = 760
 
 fun main() {
-    val keychain = DesktopVaultKeychain()
+    val keychain = InMemoryVaultKeychain()
     keychain.storeSecret("aetherfeed.vault.stub", byteArrayOf(0))
-    val lanHub = StubLanHubHost()
+    val lanHub = LanHubHost()
+    val vaultManager = DesktopVaultManager(keychain)
 
     application {
         var themeMode by remember { mutableStateOf(ThemeMode.System) }
@@ -51,6 +53,7 @@ fun main() {
                         tray?.toolTip = formatUnreadTrayLabel(it)
                     },
                     lanHub = lanHub,
+                    vaultManager = vaultManager,
                     version = "0.1.0",
                     notificationPoster = notificationPoster,
                 )

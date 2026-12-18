@@ -2,6 +2,16 @@
 
 |> Archive of finished BUILD_PLAN items.
 
+## Sprint 84 — Sample Import & Remote Control (2026-12-17)
+
+- ✅ [AGENT][LOCAL] Create shared parser test fixtures (RSS/Atom/JSON/podcast/booru) — scope: shared/domain/src/test/resources/, shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/news/FeedParsers.kt
+- ✅ [AGENT][LOCAL] Wire Desktop seed/fetch with vault-backed state and /import endpoint — scope: examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/ui/DesktopApp.kt, examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/vault/
+- ✅ [AGENT][LOCAL] Create Android sample import entry point + booru adapters — scope: examples/android/app/src/main/java/org/aetherfeed/app/booru/GenericBooruAdapter.kt, examples/android/app/src/main/java/org/aetherfeed/app/booru/BooruSources.kt
+- ✅ [AGENT][LOCAL] Extend RemoteControlService with POST /import endpoint — scope: shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/news/, examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/sync/RemoteControlServer.kt
+- ✅ [AGENT][LOCAL] Fix LAN Hub port to 8787 + implement /v1/meta and /v1/pool endpoints — scope: examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/sync/LanHubHost.kt
+- ✅ [ADB][LOCAL] Install Hermes on both devices (verified via content query) — scope: ADB command
+- ✅ [AGENT][LOCAL] Add smoke script for Android samples + LAN endpoint verification — scope: scripts/hands-on-smoke.sh
+
 ## Sprint 83 — Drive/WebDAV Sync Completion (2026-12-17)
 
 - ✅ [AGENT][LOCAL] Replace memory stubs with real WebDAV/Drive backend — scope: examples/desktop/src-tauri/src/sync.rs, examples/web/src/sync/

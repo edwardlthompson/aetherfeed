@@ -68,11 +68,12 @@ flowchart TD
   Readme --> Agents[START_HERE]
   Agents --> Tour["/tour or TOUR.md"]
   Tour --> Coach["/coach"]
+
 ```
 
 ## Install
 
-Android: build a debug APK from `examples/android` or install a GitHub Release. Windows: download the Tauri installer from GitHub Releases, or run the desktop example locally. No account is required.
+**Android**: Download the latest APK from [GitHub Releases](https://github.com/edwardlthompson/aetherfeed/releases) and sideload. No Google Play registration required. **Windows**: Grab the installer from the same Releases page. The app includes an update checker that alerts you when a new version is available and provides a direct link to release notes.
 
 ## Usage
 
@@ -103,4 +104,3 @@ Scaffolded with [agent-project-bootstrap](https://github.com/edwardlthompson/age
 - A finished commercial product promise
 - A place for secrets or production credentials
 - An unbounded scope — see README goals above
-

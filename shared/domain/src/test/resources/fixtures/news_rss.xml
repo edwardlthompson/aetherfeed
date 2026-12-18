@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample News RSS</title>
+    <link>http://example.com/news</link>
+    <description>A sample RSS feed for testing AetherFeed</description>
+    <item>
+      <title>Hello AetherFeed!</title>
+      <link>http://example.com/news/1</link>
+      <description>This is a sample article from an RSS 2.0 feed. It should be parsed correctly.</description>
+      <pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate>
+      <guid>rss-1</guid>
+    </item>
+    <item>
+      <title>Second RSS Item</title>
+      <link>http://example.com/news/2</link>
+      <description>Another test article to verify list rendering.</description>
+      <pubDate>Tue, 02 Jan 2024 00:00:00 GMT</pubDate>
+      <guid>rss-2</guid>
+    </item>
+  </channel>
+</rss>
