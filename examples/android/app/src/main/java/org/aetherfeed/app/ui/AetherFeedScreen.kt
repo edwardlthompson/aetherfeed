@@ -2,6 +2,7 @@ package org.aetherfeed.app.ui
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,6 +15,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.aetherfeed.app.about.DonationsConfig
 import org.aetherfeed.app.booru.DanbooruAdapter
+import org.aetherfeed.app.booru.BooruSources
+import org.aetherfeed.app.booru.LibraryBooruRepository
+import org.aetherfeed.app.booru.BooruSearchQuery
+import org.aetherfeed.app.booru.UrlConnectionBooruHttpClient
 import org.aetherfeed.app.browse.BrowsePrefs
 import org.aetherfeed.app.domain.Article
 import org.aetherfeed.app.domain.Feed
@@ -26,6 +31,7 @@ import org.aetherfeed.app.sync.LanPoolSync
 import org.aetherfeed.app.sync.ReadReceiptSync
 import org.aetherfeed.app.sync.SubscriptionPoolSync
 import org.aetherfeed.app.ui.components.AetherFeedScaffold
+import org.aetherfeed.app.remote.RemoteBridge
 import org.aetherfeed.app.ui.navigation.AppDestination
 import org.aetherfeed.app.news.ArticleTarget
 import org.aetherfeed.app.news.ImagePolicy
@@ -96,6 +102,7 @@ fun AetherFeedScreen(
                 sourceId = "demo-danbooru",
             )
         }
+    var booruPosts by remember { mutableStateOf(demoBooruPosts) }
     var booruStarredIds by remember { mutableStateOf(setOf<String>()) }
 
     suspend fun reloadNews() {
@@ -114,6 +121,62 @@ fun AetherFeedScreen(
 
     LaunchedEffect(libraryRepository, destination, showSettings) {
         reloadNews()
+    }
+
+    LaunchedEffect(destination, libraryRepository) {
+        if (destination == AppDestination.Booru && libraryRepository != null) {
+            val booruRepo = LibraryBooruRepository(
+                library = libraryRepository,
+                httpClient = UrlConnectionBooruHttpClient(),
+                sources = BooruSources.BOORU_SOURCES.associateBy { it.id }
+            )
+            val results = mutableListOf<org.aetherfeed.app.domain.BooruPost>()
+            for (source in BooruSources.BOORU_SOURCES) {
+                runCatching {
+                    booruRepo.search(source.id, BooruSearchQuery(tags = emptyList(), page = 1, limit = 20))
+                }.onSuccess { posts ->
+                    results.addAll(posts)
+                }
+            }
+            if (results.isNotEmpty()) {
+                booruPosts = results
+            }
+        }
+    }
+
+    // App-scoped remote control (loopback-only server): dispatch /nav and /action.
+    DisposableEffect(Unit) {
+        RemoteBridge.onNav = { target ->
+            when (target) {
+                "settings" -> onSettingsOpen()
+                "about" -> onAboutOpen()
+                else -> {
+                    val dest =
+                        runCatching {
+                            AppDestination.valueOf(target.replaceFirstChar { it.uppercaseChar() })
+                        }.getOrNull()
+                    if (dest != null) {
+                        uiScope.launch { browsePrefs.setDestination(dest) }
+                        onSettingsClose()
+                        onAboutClose()
+                    }
+                }
+            }
+        }
+        RemoteBridge.onAction = { cmd ->
+            when (cmd) {
+                "back" -> {
+                    newsReading = false
+                    onSettingsClose()
+                    onAboutClose()
+                }
+                "reload" -> uiScope.launch { reloadNews() }
+            }
+        }
+        onDispose {
+            RemoteBridge.onNav = null
+            RemoteBridge.onAction = null
+        }
     }
 
     AetherFeedScaffold(
@@ -255,7 +318,7 @@ fun AetherFeedScreen(
                     }
                 }
             },
-            booruPosts = demoBooruPosts,
+            booruPosts = booruPosts,
             booruStarredIds = booruStarredIds,
             onBooruToggleStar = { post ->
                 booruStarredIds =
