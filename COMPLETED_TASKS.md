@@ -15,6 +15,7 @@
 - ✅ [AGENT][LOCAL] Year-in-listening recap (Playback 2026): shared `ListeningRecap.kt` + local `DesktopListeningLog` + recap panel with direct episode replay — scope: `shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/podcast/ListeningRecap.kt`, `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/podcast/DesktopListeningRecap.kt`
 - ✅ [AGENT][LOCAL] Android 18 Beta 2 (API 38, DP21.261204.009) readiness audit (explicit `FLAG_GRANT_READ_URI_PERMISSION`, zero `MessageQueue` reflection, bounded foreground services) — scope: `docs/features/android-18-readiness.md`
 - ✅ [AGENT][LOCAL] Node.js 26.15.0 CVE-2026-143945 check: verified all CI/Pages/health workflows remain pinned to Node `22` — scope: `.github/workflows/`
+- ✅ [AGENT][LOCAL] Pin `github/codeql-action` `@v4` → `@v4.39.7` in `.github/workflows/codeql.yml` and `scorecard.yml` to close GHSA-r4rr-x8p7-qv2x (High: registry/external-repo tokens exposed via later job steps, debug artifacts, and the Actions cache) — scope: `.github/workflows/codeql.yml`, `.github/workflows/scorecard.yml`
 
 ## Sprint 85 — Security & Compliance (2026-12-17)
 

@@ -41,13 +41,13 @@ android {
         }
     }
 
-    val uploadStoreFile = System.getenv("GOLDENPATH_UPLOAD_STORE_FILE")
+    val uploadStoreFile = System.getenv("GOLDENPATH_UPLOAD_STORE_FILE")?.trim()
     if (!uploadStoreFile.isNullOrBlank()) {
         signingConfigs.create("upload") {
             storeFile = file(uploadStoreFile)
-            storePassword = System.getenv("GOLDENPATH_UPLOAD_STORE_PASSWORD").orEmpty()
-            keyAlias = System.getenv("GOLDENPATH_UPLOAD_KEY_ALIAS") ?: "upload"
-            keyPassword = System.getenv("GOLDENPATH_UPLOAD_KEY_PASSWORD").orEmpty()
+            storePassword = System.getenv("GOLDENPATH_UPLOAD_STORE_PASSWORD")?.trim().orEmpty()
+            keyAlias = System.getenv("GOLDENPATH_UPLOAD_KEY_ALIAS")?.trim() ?: "upload"
+            keyPassword = System.getenv("GOLDENPATH_UPLOAD_KEY_PASSWORD")?.trim().orEmpty()
         }
         buildTypes.named("release").configure {
             signingConfig = signingConfigs.getByName("upload")

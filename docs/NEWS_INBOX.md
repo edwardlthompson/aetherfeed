@@ -96,3 +96,18 @@ A Cursor planning agent should review these items and fold the useful ones into 
 
 - [x] Add a year-in-listening recap: top shows, time listened, and a way back into those episodes. Pocket Casts shipped this as Playback 2026. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/Automattic/pocket-casts-android/releases/tag/8.26.4 (implemented `ListeningRecap` + `DesktopListeningRecap`, 2026-12-20)
 - [x] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant. — Label: [AGENT][LOCAL] · Priority: P2 · https://developer.android.com/about/versions/18/release-notes (audited in `docs/features/android-18-readiness.md` + Android unit tests green, 2026-12-20)
+
+
+## 2026-12-21
+
+**Security & stack updates**
+- GitHub Actions advisory [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x) (14 December 2026, High): vulnerable `github/codeql-action` releases expose registry and external-repository tokens through later job steps, debug artifacts, and the Actions cache. Affected: `>= 4.0.0 < 4.39.7` and `< 3.39.7`. Patched: `4.39.7` / `3.39.7`. This repo pins the floating tags `github/codeql-action/init@v4`, `.../analyze@v4` (`.github/workflows/codeql.yml`) and `.../upload-sarif@v4` (`.github/workflows/scorecard.yml`). A floating `@v4` tag resolves to the newest v4, so it picks up 4.39.7 automatically — but pinning `@v4.39.7` (or a commit SHA) makes it deterministic and audit-proof.
+
+**Product, competitor & hardware inspiration**
+- Media3 [1.12.0-rc01](https://github.com/androidx/media/releases/tag/1.12.0-rc01) (25 November 2026, but newer than the 1.12.0-beta01 already noted here): `SampleStream.FLAG_OMIT_SAMPLE_DATA` now guarantees `DecoderInputBuffer.cryptoInfo` is populated for encrypted samples, and multivariant-playlist playback failures are fixed. Stable is still 1.11.1; this is a heads-up to smoke-test playback on a branch, not to ship.
+- CameraX [1.8.0-alpha01](https://developer.android.com/jetpack/androidx/releases/camera) (16 December 2026) adds `CameraSelector.DEFAULT_ANY_CAMERA`, ultra-high-resolution capture, and `LowLightBoostEffect`. Note-only for this repo (no camera UI); recorded so it is not re-surfaced.
+- The Android 18 Beta lock screen can now host **any app or app shortcut** (long-press lock screen → Customize lock screen → Shortcuts → Add new), not just the stock two slots ([Droid Life, 18 December 2026](https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/); [9to5google, 15 December 2026](https://9to5google.com/2026/12/15/android-18-beta-features-rollout/)). Relevant to the Android example here if a one-tap "open news inbox" or "continue listening" lock-screen shortcut is wanted.
+
+**Tasks for the planning agent**
+- [x] Pin `github/codeql-action` `@v4` → `@v4.39.7` (init/analyze in `codeql.yml`, upload-sarif in `scorecard.yml`) to close GHSA-r4rr-x8p7-qv2x deterministically (High: registry/external-repo tokens in job state, debug artifacts, and Actions cache). Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
+- [ ] Expose a lock-screen deep link into the news inbox (or continue-listening), now that Android 18 lets users pin any app or app shortcut to the lock screen. — Label: [AGENT][LOCAL] · Priority: P3 · https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/

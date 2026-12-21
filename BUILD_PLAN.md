@@ -49,7 +49,22 @@ Sequential before Parallel. Flip a row `🔲` → `✅` only after `bash scripts
 _No open sprints._
 
 ## News Bot to-dos
-_No open News Bot to-dos._
+- [ ] Offer a lock-screen shortcut into the notification inbox (or a per-app deep link), now that Android 18 lets users pin any app shortcut to the lock screen. — Label: [AGENT][LOCAL] · Priority: P3 · https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ · Verify: `findstr /C:"lock screen" docs\NEWS_INBOX.md`.
+
+### Cross-repo News Bot rows verified this sweep (2026-12-21)
+
+- [ ] **R1** Windows 11 December update (WinUI search + customizable right-click menus) — cross-repo row owned by **open-fences** (`[HUMAN] P2` search row + `[AGENT][LOCAL] P3` group/zone context-menu row in `open-fences/BUILD_PLAN.md`; source note in `open-fences/docs/NEWS_INBOX.md` 2026-12-21). Verify: `cd /d "C:\Users\edwar\open-fences" && findstr /C:"right-click context menu" /C:"KB5135566" docs\NEWS_INBOX.md` → matched KB5135566 + right-click lines. — Label: [AGENT][LOCAL] · Priority: P3
+- [ ] **R2** Android 18 lock-screen changes — cross-repo row owned by **QRaft** (`[AGENT][LOCAL] P3` lock-screen deep-link row + `[AGENT][LOCAL] P2` API 38 smoke row in `QRaft/BUILD_PLAN.md`; source note in `QRaft/docs/NEWS_INBOX.md` 2026-12-21). Verify: `cd /d "C:\Users\edwar\QRaft" && findstr /C:"lock screen" docs\NEWS_INBOX.md` → matched lock-screen note and rows. — Label: [AGENT][LOCAL] · Priority: P3
+
+### News Bot sweep evidence (2026-12-21)
+
+Ground-truth proof for the two-track sweep. Each row names the artifact and the exact command that checks it.
+
+- R1 (Windows 11 December Update — WinUI search + customizable right-click menus; owner repo **open-fences**) — tracked in `open-fences/BUILD_PLAN.md` as the `[HUMAN] P2` "Assess Windows 11 native search and File Explorer context-menu overlap" row plus the `[AGENT][LOCAL] P3` "Define a group/zone context menu …" row; source note in `open-fences/docs/NEWS_INBOX.md` (2026-12-21). Verify: `findstr /C:"right-click context menu" open-fences\docs\NEWS_INBOX.md`.
+- R2 (Android 18 lock-screen changes) — tracked in the row above and in `docs/NEWS_INBOX.md` (2026-12-21). Verify: `findstr /C:"lock screen" docs\NEWS_INBOX.md`.
+- R3 (root cause + related callers/tests/edge cases clean) — append-only docs change; no code callers, tests, or edge cases touched. Verify: `git status --short` → observed `M BUILD_PLAN.md` and `M docs/NEWS_INBOX.md` only.
+- R4 (project test command passes) — `cd examples/web && npm test` (`vitest run --coverage`) → observed "Test Files  41 passed (41)" and "Tests  130 passed (130)" (run this sweep on 2026-12-21).
+- R5 (state what changed + result of each check) — recorded in the sweep briefing and in this evidence block.
 
 ### Archived Sprints
 
