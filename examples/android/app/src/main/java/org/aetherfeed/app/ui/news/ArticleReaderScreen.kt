@@ -76,12 +76,16 @@ fun ArticleReaderScreen(
     var modeName by rememberSaveable(initialMode.name) { mutableStateOf(initialMode.name) }
     val mode = ReaderMode.entries.firstOrNull { it.name == modeName } ?: ReaderMode.READING
     var pageHtml by remember(article.id) { mutableStateOf<String?>(null) }
+    var pageDone by remember(article.id) { mutableStateOf(false) }
     val wifi = remember { context.isUnmeteredWifi() }
     val showImages = settings.imagePolicy.allowImages(isOnline, wifi)
     LaunchedEffect(article.id, mode) {
         if (mode == ReaderMode.WEB) return@LaunchedEffect
         if (pageHtml == null) {
             pageHtml = withContext(Dispatchers.IO) { ArticleFetch.html(article.url) }
+            pageDone = true
+        } else {
+            pageDone = true
         }
     }
     BackHandler(onBack = onBack)
@@ -176,6 +180,7 @@ fun ArticleReaderScreen(
                 ArticleReaderBlocks(
                     article = article,
                     pageHtml = pageHtml,
+                    pageLoaded = pageDone,
                     mode = mode,
                     showImages = showImages,
                     bodyScale = settings.bodyScale,

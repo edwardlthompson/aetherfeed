@@ -1,55 +1,23 @@
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "gradle"
+    directory: "/"
     schedule:
-      interval: weekly
-    groups:
-      github-actions:
-        patterns: ["*"]
+      interval: "weekly"
+      day: "sunday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "deps"
 
-  - package-ecosystem: npm
-    directory: /examples/web
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
-    groups:
-      web-dependencies:
-        patterns: ["*"]
-
-  - package-ecosystem: cargo
-    directory: /examples/rust
-    schedule:
-      interval: weekly
-    groups:
-      rust-dependencies:
-        patterns: ["*"]
-
-  - package-ecosystem: cargo
-    directory: /examples/desktop/src-tauri
-    schedule:
-      interval: weekly
-    groups:
-      desktop-dependencies:
-        patterns: ["*"]
-
-  - package-ecosystem: npm
-    directory: /examples/desktop
-    schedule:
-      interval: weekly
-    groups:
-      desktop-npm:
-        patterns: ["*"]
-
-  - package-ecosystem: gradle
-    directory: /examples/android
-    schedule:
-      interval: weekly
-    groups:
-      android-dependencies:
-        patterns: ["*"]
-    ignore:
-      # CodeQL java-kotlin extractor supports Kotlin below 2.3.30 (see codeql.yml)
-      - dependency-name: "org.jetbrains.kotlin.plugin.compose"
-        versions: [">=2.3.30"]
-      - dependency-name: "org.jetbrains.kotlin:*"
-        versions: [">=2.3.30"]
+      interval: "weekly"
+      day: "sunday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "CI"

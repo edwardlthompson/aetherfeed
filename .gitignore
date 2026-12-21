@@ -95,6 +95,9 @@ RELEASE_NOTES.md
 scratchpad.md
 .cursor/handoff-*.md
 upgrade-verify*.out
+*.out
+*-out.txt
+desktop_tasks.txt
 .cursor-session-state.json
 
 # Shared / desktop / iOS local Gradle caches

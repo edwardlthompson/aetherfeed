@@ -251,7 +251,7 @@ internal fun parseJsonFeed(text: String, baseUrl: String, nowMs: Long): FeedDocu
 private fun Map<*, *>.str(key: String): String? = (this[key] as? String)?.ifBlank { null }
 
 /** Minimal recursive-descent JSON parser: objects, arrays, strings, numbers, booleans, null. */
-private object JsonValue {
+internal object JsonValue {
     fun parse(text: String): Any? {
         val p = P(text)
         val value = p.value()

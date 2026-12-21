@@ -31,4 +31,11 @@ object VaultDatabaseDriver {
 
     /** Convenience: vault DB over an in-memory driver, ready for tests. */
     fun inMemoryDatabase(): VaultDatabase = VaultDatabase(inMemory())
+    
+    /** Encrypted driver stub (returns plain SQLite until SQLCipher module is added). 
+     * [GAP] See GAPS.md §1 for vault encryption path.
+     */
+    fun encrypted(passphrase: String): SqlDriver {
+        return VaultEncryptedDriver("aetherfeed_vault.db", passphrase.toByteArray(Charsets.UTF_8))
+    }
 }

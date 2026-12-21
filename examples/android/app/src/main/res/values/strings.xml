@@ -108,4 +108,8 @@
     <string name="filter_sort_newest">Newest first</string>
     <string name="filter_sort_oldest">Oldest first</string>
     <string name="filter_empty">Nothing matches these filters.</string>
+    <string name="media_unavailable">Could not load</string>
+    <string name="booru_open_original">Open original</string>
+    <string name="booru_save">Save</string>
+    <string name="booru_saving">Saving to Pictures/AetherFeed</string>
 </resources>

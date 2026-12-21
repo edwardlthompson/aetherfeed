@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.13.5...v1.14.0) (2026-12-21)
+
+
 ### Added
 
 * LAN encrypted pool sync (hub + Android/desktop clients) with reads, stars, and podcast playback

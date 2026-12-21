@@ -1,5 +1,5 @@
 {
-  "template_version": "1.13.5",
+  "template_version": "1.14.0",
   "entry_points": {
     "bootstrap": "docs/START_HERE.md",
     "reference": "docs/FOR_AGENTS.md",
@@ -4591,6 +4591,27 @@
       "path": "rules.manifest.json",
       "purpose": "Rules manifest",
       "status": "not_started"
+    },
+    {
+      "path": ".github/workflows/fuzz.yml",
+      "purpose": "Fuzz targets run on schedule/PR",
+      "read_when": "release",
+      "update_when": "milestone_boundary",
+      "owner": "maintainer"
+    },
+    {
+      "path": ".github/workflows/release-desktop.yml",
+      "purpose": "Tag-triggered desktop release build with SBOM",
+      "read_when": "release",
+      "update_when": "milestone_boundary",
+      "owner": "maintainer"
+    },
+    {
+      "path": ".github/workflows/sbom.yml",
+      "purpose": "Generate SBOM artifacts for releases",
+      "read_when": "release",
+      "update_when": "milestone_boundary",
+      "owner": "maintainer"
     }
   ],
   "modules": {

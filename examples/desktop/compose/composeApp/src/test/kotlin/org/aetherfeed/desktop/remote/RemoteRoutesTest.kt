@@ -82,4 +82,43 @@ class RemoteRoutesTest {
         ACTION_COMMANDS.forEach { assertTrue(html.contains("cmd=$it"), "missing action $it") }
         assertTrue(html.contains("http://127.0.0.1:8755"))
     }
+
+    @Test
+    fun parsesOpenRouteWithNonNegativeIndex() {
+        val route = parseRoute("POST", "/open?index=3")
+        assertEquals("open", route?.kind)
+        assertEquals("3", route?.params?.get("index"))
+    }
+
+    @Test
+    fun rejectsInvalidOpenRoutes() {
+        assertNull(parseRoute("POST", "/open?index=-1"))
+        assertNull(parseRoute("POST", "/open?index=abc"))
+        assertNull(parseRoute("POST", "/open"))
+        assertNull(parseRoute("GET", "/open?index=0"))
+    }
+
+    @Test
+    fun backIsAnActionCommand() {
+        assertTrue("back" in ACTION_COMMANDS)
+        assertTrue("save" in ACTION_COMMANDS)
+        val saveRoute = parseRoute("POST", "/action?cmd=save")
+        assertEquals("action", saveRoute?.kind)
+        assertEquals("save", saveRoute?.cmd)
+        val route = parseRoute("POST", "/action?cmd=back")
+        assertEquals("action", route?.kind)
+        assertEquals("back", route?.cmd)
+    }
+
+    @Test
+    fun addFeedRouteAndActionCommandAreAccepted() {
+        assertTrue("add_feed" in ACTION_COMMANDS)
+        val viaAction = parseRoute("POST", "/action?cmd=add_feed")
+        assertEquals("action", viaAction?.kind)
+        assertEquals("add_feed", viaAction?.cmd)
+        val viaEndpoint = parseRoute("POST", "/add-feed")
+        assertEquals("action", viaEndpoint?.kind)
+        assertEquals("add_feed", viaEndpoint?.cmd)
+        assertNull(parseRoute("GET", "/add-feed"))
+    }
 }

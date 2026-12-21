@@ -20,6 +20,7 @@ import org.aetherfeed.desktop.ui.DesktopApp
 import org.aetherfeed.desktop.ui.theme.AetherFeedTheme
 import org.aetherfeed.desktop.ui.theme.ThemeMode
 import org.aetherfeed.desktop.unread.formatUnreadTrayLabel
+import org.aetherfeed.desktop.vault.DesktopVaultFile
 import org.aetherfeed.desktop.vault.DesktopVaultManager
 import org.aetherfeed.shared.vault.InMemoryVaultKeychain
 
@@ -30,7 +31,8 @@ fun main() {
     val keychain = InMemoryVaultKeychain()
     keychain.storeSecret("aetherfeed.vault.stub", byteArrayOf(0))
     val lanHub = LanHubHost()
-    val vaultManager = DesktopVaultManager(keychain)
+    val vaultManager = DesktopVaultManager(keychain, DesktopVaultFile.defaultFile())
+    Runtime.getRuntime().addShutdownHook(Thread { vaultManager.close() })
 
     application {
         var themeMode by remember { mutableStateOf(ThemeMode.System) }

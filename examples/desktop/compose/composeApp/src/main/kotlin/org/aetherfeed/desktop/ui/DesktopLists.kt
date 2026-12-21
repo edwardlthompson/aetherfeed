@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.aetherfeed.shared.domain.Article
 import org.aetherfeed.shared.domain.Feed
+import org.aetherfeed.shared.domain.news.HtmlText
 
 /**
  * Real desktop list bodies backed by shared-domain models (Sprint 80 item 3).
@@ -48,6 +49,7 @@ fun DesktopNewsList(
         items(articles, key = { it.id }) { article ->
             val starred = article.id in starredIds
             val unread = article.id in unreadIds
+            val summaryText = HtmlText.toPlainText(article.summary)
             ListItem(
                 modifier = Modifier.clickable { onArticleOpen(article) },
                 headlineContent = {
@@ -63,8 +65,10 @@ fun DesktopNewsList(
                     )
                 },
                 supportingContent =
-                    article.summary?.let { summary ->
-                        { Text(text = summary, style = MaterialTheme.typography.bodyMedium, maxLines = 2) }
+                    if (summaryText.isEmpty()) {
+                        null
+                    } else {
+                        { Text(text = summaryText, style = MaterialTheme.typography.bodyMedium, maxLines = 2) }
                     },
                 leadingContent =
                     if (unread) {

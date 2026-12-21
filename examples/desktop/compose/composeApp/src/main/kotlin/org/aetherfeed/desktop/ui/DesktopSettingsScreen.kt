@@ -13,14 +13,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlin.math.abs
@@ -60,8 +55,6 @@ fun DesktopSettingsScreen(
     onAboutOpen: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var hubDraft by remember(lanHubUrl) { mutableStateOf(lanHubUrl) }
-    var passDraft by remember(lanPassphrase) { mutableStateOf(lanPassphrase) }
     Column(
         modifier =
             Modifier
@@ -123,31 +116,14 @@ fun DesktopSettingsScreen(
                 )
             }
         }
-        Text("Home LAN pool", style = MaterialTheme.typography.titleSmall)
-        Text(
-            "Host encrypted subscription pool on this device (port ${lanHub.status().port}).",
-            style = MaterialTheme.typography.bodySmall,
+        DesktopLanPoolSettings(
+            lanHubUrl = lanHubUrl,
+            lanPassphrase = lanPassphrase,
+            lanPoolStatus = lanPoolStatus,
+            lanHub = lanHub,
+            onLanSave = onLanSave,
+            onLanSync = onLanSync,
         )
-        OutlinedTextField(
-            value = hubDraft,
-            onValueChange = { hubDraft = it },
-            label = { Text("Hub URL") },
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = passDraft,
-            onValueChange = { passDraft = it },
-            label = { Text("Shared passphrase") },
-            singleLine = true,
-        )
-        Text(
-            lanPoolStatus.ifBlank { "LAN pool idle." },
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
-            OutlinedButton(onClick = { onLanSave(hubDraft, passDraft) }) { Text("Save LAN settings") }
-            Button(onClick = onLanSync) { Text("Sync now") }
-        }
         Text("Remote control", style = MaterialTheme.typography.titleSmall)
         Text(
             "Control this app from another device via this PC's browser. " +

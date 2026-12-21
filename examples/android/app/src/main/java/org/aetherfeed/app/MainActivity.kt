@@ -19,16 +19,17 @@ import org.aetherfeed.app.domain.LibraryRepository
 import org.aetherfeed.app.network.NetworkStatusMonitor
 import org.aetherfeed.app.news.ReaderPrefs
 import org.aetherfeed.app.news.ReaderSettings
+import org.aetherfeed.app.news.SampleFeedImporter
 import org.aetherfeed.app.notify.ArticleNotificationPoster
+import org.aetherfeed.app.remote.RemoteControlService
+import org.aetherfeed.app.remote.installRemoteImport
 import org.aetherfeed.app.sync.FeedChangeNotifier
 import org.aetherfeed.app.sync.LanPoolConfig
 import org.aetherfeed.app.sync.LanPoolPrefs
 import org.aetherfeed.app.sync.LanPoolSync
 import org.aetherfeed.app.sync.ReadReceiptSync
 import org.aetherfeed.app.sync.SubscriptionPoolSync
-import org.aetherfeed.app.news.SampleFeedImporter
 import org.aetherfeed.app.ui.AetherFeedApp
-import org.aetherfeed.shared.domain.ModuleKind
 import org.aetherfeed.app.ui.theme.ThemePreferences
 
 @AndroidEntryPoint
@@ -45,11 +46,11 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var readerPrefs: ReaderPrefs
     @Inject lateinit var readReceiptSync: ReadReceiptSync
     @Inject lateinit var feedChangeNotifier: FeedChangeNotifier
-@Inject lateinit var articleNotificationPoster: ArticleNotificationPoster
-@Inject lateinit var httpClient: org.aetherfeed.shared.domain.NewsHttpClient
-@Inject lateinit var newsRepository: org.aetherfeed.app.news.NewsRepository
+    @Inject lateinit var articleNotificationPoster: ArticleNotificationPoster
+    @Inject lateinit var httpClient: org.aetherfeed.shared.domain.NewsHttpClient
+    @Inject lateinit var newsRepository: org.aetherfeed.app.news.NewsRepository
 
-private var networkStatusMonitor: NetworkStatusMonitor? = null
+    private var networkStatusMonitor: NetworkStatusMonitor? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,18 +71,7 @@ private var networkStatusMonitor: NetworkStatusMonitor? = null
                     lanPoolPrefs.save(LanPoolConfig(hubUrl = hub, passphrase = pass))
                 }
             }
-            runLibrarySyncPass(
-                libraryRepository,
-                subscriptionPoolSync,
-                lanPoolSync,
-                readReceiptSync,
-                articleNotificationPoster,
-                httpClient,
-            )
-            // Import sample feeds on DEBUG builds for hands-on testing
-            if (BuildConfig.DEBUG) {
-                SampleFeedImporter.importAll(applicationContext, newsRepository)
-            }
+            runSyncPass()
         }
 
         setContent {
@@ -94,24 +84,8 @@ private var networkStatusMonitor: NetworkStatusMonitor? = null
             LaunchedEffect(Unit) {
                 lanConfig = lanPoolPrefs.load()
                 if (BuildConfig.DEBUG) {
-                    org.aetherfeed.app.remote.RemoteControlService.start(this@MainActivity)
-                    
-                    // Wire remote import to real repository
-                    org.aetherfeed.app.remote.RemoteBridge.onImport = { url ->
-                        try {
-                            lifecycleScope.launch {
-                                val feed = org.aetherfeed.shared.domain.Feed(
-                                    id = url,
-                                    title = "Imported from remote",
-                                    url = url,
-                                    kind = org.aetherfeed.shared.domain.ModuleKind.News,
-                                    updatedAt = System.currentTimeMillis()
-                                )
-                                newsRepository.subscribe(feed)
-                            }
-                            1
-                        } catch (e: Exception) { 0 }
-                    }
+                    RemoteControlService.start(this@MainActivity)
+                    installRemoteImport(lifecycleScope, libraryRepository, newsRepository)
                 }
             }
             AetherFeedApp(
@@ -147,24 +121,26 @@ private var networkStatusMonitor: NetworkStatusMonitor? = null
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            runLibrarySyncPass(
-                libraryRepository,
-                subscriptionPoolSync,
-                lanPoolSync,
-                readReceiptSync,
-                articleNotificationPoster,
-                httpClient,
-            )
-            // Import sample feeds on DEBUG builds for hands-on testing
-            if (BuildConfig.DEBUG) {
-                SampleFeedImporter.importAll(applicationContext, newsRepository)
-            }
-        }
+        lifecycleScope.launch { runSyncPass() }
     }
 
     override fun onDestroy() {
         networkStatusMonitor?.stop()
         super.onDestroy()
+    }
+
+    /** Library sync, plus sample feeds on DEBUG builds for hands-on testing. */
+    private suspend fun runSyncPass() {
+        runLibrarySyncPass(
+            libraryRepository,
+            subscriptionPoolSync,
+            lanPoolSync,
+            readReceiptSync,
+            articleNotificationPoster,
+            httpClient,
+        )
+        if (BuildConfig.DEBUG) {
+            SampleFeedImporter.importAll(applicationContext, newsRepository)
+        }
     }
 }

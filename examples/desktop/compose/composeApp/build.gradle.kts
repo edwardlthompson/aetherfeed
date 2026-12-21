@@ -36,7 +36,7 @@ compose.desktop {
             )
             packageName = "AetherFeed"
             // jpackage requires MAJOR > 0; product marketing version stays 0.1.0 in UI/About.
-            packageVersion = "1.0.0"
+            packageVersion = "1.14.0"
             description = "Local-first encrypted news, podcast, and booru client"
             vendor = "AetherFeed"
             copyright = "MIT"

@@ -52,7 +52,7 @@ fun AddFeedDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
-                    ModuleKind.entries.forEach { option ->
+                    ModuleKind.entries.filter { it != ModuleKind.Booru }.forEach { option ->
                         FilterChip(
                             selected = kind == option,
                             onClick = { kind = option },

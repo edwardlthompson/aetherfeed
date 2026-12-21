@@ -50,4 +50,5 @@ data class BooruPost(
     val previewUrl: String? = null,
     val tags: List<String>,
     val localPath: String? = null,
+    val sampleUrl: String? = null,
 )

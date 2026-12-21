@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
+import org.aetherfeed.desktop.remote.jsonQuote
 import org.aetherfeed.desktop.remote.parseRoute
 
 /**
@@ -97,6 +98,19 @@ class RemoteControlServer(
             route.kind == "import" -> {
                 val count = RemoteBridge.onImport?.invoke(route.target) ?: 0
                 send(exchange, 200, "application/json; charset=utf-8", "{\"ok\":true,\"count\":$count}")
+            }
+            route.kind == "open" -> {
+                val index = route.target.toIntOrNull()
+                if (index == null) {
+                    send(exchange, 400, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"bad index\"}")
+                } else {
+                    val title = RemoteBridge.onOpen?.invoke(index)
+                    if (title == null) {
+                        send(exchange, 404, "application/json; charset=utf-8", "{\"ok\":false,\"error\":\"no article at index ${route.target}\"}")
+                    } else {
+                        send(exchange, 200, "application/json; charset=utf-8", "{\"ok\":true,\"title\":${jsonQuote(title)}}")
+                    }
+                }
             }
             route.kind == "feeds" -> {
                 send(exchange, 200, "application/json; charset=utf-8",

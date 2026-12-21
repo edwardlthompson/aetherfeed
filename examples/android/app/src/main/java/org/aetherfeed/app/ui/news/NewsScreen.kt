@@ -1,20 +1,11 @@
 package org.aetherfeed.app.ui.news
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,17 +22,13 @@ import org.aetherfeed.app.R
 import org.aetherfeed.app.browse.BrowsePrefs
 import org.aetherfeed.app.browse.ContentFilter
 import org.aetherfeed.app.browse.ModuleBrowseState
-import org.aetherfeed.app.browse.SortOrder
-import org.aetherfeed.app.browse.TreeNode
 import org.aetherfeed.app.domain.Article
 import org.aetherfeed.app.domain.Feed
 import org.aetherfeed.app.ui.browse.ReaderSplit
 import org.aetherfeed.app.news.ArticleNav
-import org.aetherfeed.app.news.ArticleOpen
-import org.aetherfeed.app.news.ArticleTarget
 import org.aetherfeed.app.news.ReaderMode
 import org.aetherfeed.app.news.ReaderSettings
-import org.aetherfeed.app.ui.theme.SpacingMd
+import org.aetherfeed.app.remote.RemoteBridge
 
 @Composable
 fun NewsScreen(
@@ -117,6 +104,59 @@ fun NewsScreen(
     LaunchedEffect(open) {
         onReadingChange(open != null)
     }
+    DisposableEffect(visible) {
+        RemoteBridge.onOpen = { index ->
+            scope.launch {
+                visible.getOrNull(index)?.let { picked ->
+                    onArticleOpen(picked)
+                    readingOrder = visible
+                    selectedId = picked.id
+                }
+            }
+        }
+        onDispose { RemoteBridge.onOpen = null }
+    }
+    DisposableEffect(open, selectedIndex, navList) {
+        RemoteBridge.onReaderAction = { cmd ->
+            if (open == null) {
+                false
+            } else {
+                when (cmd) {
+                    "back" -> {
+                        scope.launch {
+                            selectedId = null
+                            readingOrder = emptyList()
+                        }
+                        true
+                    }
+                    "next" -> {
+                        val nextIdx = ArticleNav.step(selectedIndex, navList.size, 1)
+                        if (nextIdx != null) {
+                            scope.launch {
+                                val target = navList[nextIdx]
+                                selectedId = target.id
+                                onArticleOpen(target)
+                            }
+                        }
+                        true
+                    }
+                    "prev" -> {
+                        val prevIdx = ArticleNav.step(selectedIndex, navList.size, -1)
+                        if (prevIdx != null) {
+                            scope.launch {
+                                val target = navList[prevIdx]
+                                selectedId = target.id
+                                onArticleOpen(target)
+                            }
+                        }
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }
+        onDispose { RemoteBridge.onReaderAction = null }
+    }
     if (open != null) {
         BackHandler {
             selectedId = null
@@ -175,79 +215,18 @@ fun NewsScreen(
                 modifier = Modifier.testTag("news-filter-empty"),
             )
         } else {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("news-list"),
-    ) {
-        items(visible, key = { it.id }) { article ->
-            val starred = starredIds.contains(article.id)
-            val unread = unreadIds.contains(article.id)
-            ListItem(
-                modifier = Modifier
-                    .testTag("news-article-${article.id}")
-                    .clickable {
-                        onArticleOpen(article)
-                        if (readerSettings.target == ArticleTarget.LAUNCHER) {
-                            readingOrder = visible
-                            selectedId = article.id
-                        } else {
-                            ArticleOpen.openBrowser(context, article.url)
-                        }
-                    },
-                headlineContent = {
-                    Text(
-                        text = article.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (unread) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                },
-                supportingContent = article.summary?.let { summary ->
-                    {
-                        Text(
-                            text = summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 2,
-                        )
-                    }
-                },
-                leadingContent = if (unread) {
-                    {
-                        Text(
-                            text = stringResource(R.string.news_unread_marker),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(end = SpacingMd),
-                        )
-                    }
-                } else {
-                    null
-                },
-                trailingContent = {
-                    IconButton(
-                        onClick = { onToggleStar(article) },
-                        modifier = Modifier.testTag("news-star-${article.id}"),
-                    ) {
-                        Icon(
-                            imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.Star,
-                            contentDescription = stringResource(
-                                if (starred) R.string.news_star_remove_cd else R.string.news_star_add_cd,
-                            ),
-                            tint = if (starred) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
+            NewsArticleList(
+                visible = visible,
+                starredIds = starredIds,
+                unreadIds = unreadIds,
+                readerSettings = readerSettings,
+                onArticleOpen = onArticleOpen,
+                onToggleStar = onToggleStar,
+                onOpenInReader = { article ->
+                    readingOrder = visible
+                    selectedId = article.id
                 },
             )
-        }
-    }
         }
     }
 }

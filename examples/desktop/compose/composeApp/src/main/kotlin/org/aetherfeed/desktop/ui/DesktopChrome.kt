@@ -33,6 +33,7 @@ fun AetherFeedBottomBar(
     playerDurationMs: Long = 1L,
     onPlayPause: () -> Unit = {},
     onSeek: (Long) -> Unit = {},
+    nowPlaying: (@Composable () -> Unit)? = null,
 ) {
     val labels =
         mapOf(
@@ -42,7 +43,10 @@ fun AetherFeedBottomBar(
         )
     Column {
         // Compact player bar shows above navigation on the Podcasts tab (Sprint 80).
-        if (destination == AppDestination.Podcasts) {
+        if (nowPlaying != null) {
+            nowPlaying()
+            HorizontalDivider()
+        } else if (destination == AppDestination.Podcasts) {
             DesktopPodcastPlayerBar(
                 playing = playerPlaying,
                 positionMs = playerPositionMs,

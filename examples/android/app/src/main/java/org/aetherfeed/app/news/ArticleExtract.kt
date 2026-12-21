@@ -23,20 +23,31 @@ object ArticleExtract {
     }
 
     fun fromPage(html: String): String {
-        val nested = article.find(html)?.groupValues?.get(1)
+        val cleaned = org.aetherfeed.shared.domain.news.HtmlText.stripPageChrome(html)
+        val nested = article.find(cleaned)?.groupValues?.get(1)
         if (!nested.isNullOrBlank()) {
             val text = htmlToText(nested)
             if (text.length >= 80) return text
         }
-        return para.findAll(html)
+        val paraText = para.findAll(cleaned)
             .map { htmlToText(it.groupValues[1]) }
             .filter { it.length >= 40 }
             .joinToString("\n\n")
+        if (paraText.isNotEmpty()) return paraText
+        // fallback: strip didn't leave enough text, use original html
+        return htmlToText(html)
     }
 
     fun blocks(html: String): List<ArticleBlock> {
-        val nested = article.find(html)?.groupValues?.get(1)
-        val source = if (!nested.isNullOrBlank() && nested.length >= 80) nested else html
+        val cleaned = org.aetherfeed.shared.domain.news.HtmlText.stripPageChrome(html)
+        val nested = article.find(cleaned)?.groupValues?.get(1)
+        val bodyStart = Regex("(?is)<body\\b[^>]*>").find(cleaned)
+        // Use article if present, otherwise skip everything before <body> (if body exists)
+        val source = when {
+            !nested.isNullOrBlank() && nested.length >= 80 -> nested
+            bodyStart != null -> cleaned.substring(bodyStart.range.last + 1)
+            else -> cleaned
+        }
         val out = mutableListOf<ArticleBlock>()
         val seen = mutableSetOf<String>()
         var cursor = 0
@@ -54,7 +65,7 @@ object ArticleExtract {
         htmlToText(source.substring(cursor)).takeIf { it.isNotBlank() }?.let {
             out.add(ArticleBlock.Text(it))
         }
-        ArticleImages.allFromHtml(html).forEach { url ->
+        ArticleImages.allFromHtml(cleaned).forEach { url ->
             if (seen.add(ArticleImages.photoKey(url))) {
                 out.add(ArticleBlock.Image(url))
             }
@@ -72,18 +83,8 @@ object ArticleExtract {
         out = out.replace(Regex("(?i)<br\\s*/?>"), "\n")
         out = out.replace(Regex("(?i)</(p|div|h[1-6]|li)>"), "\n\n")
         out = tags.replace(out, " ")
-        out = decode(out)
+        out = org.aetherfeed.shared.domain.news.HtmlText.decodeEntities(out)
         out = space.replace(out, " ").replace(Regex(" *\\n *"), "\n")
         return breaks.replace(out, "\n\n").trim()
     }
-
-    private fun decode(raw: String): String =
-        raw
-            .replace("&nbsp;", " ")
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&#39;", "'")
-            .replace("&apos;", "'")
 }

@@ -1,42 +1,58 @@
 package org.aetherfeed.app.ui.booru
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.aetherfeed.app.R
 import org.aetherfeed.app.browse.BrowsePrefs
 import org.aetherfeed.app.browse.ContentFilter
 import org.aetherfeed.app.browse.ModuleBrowseState
 import org.aetherfeed.app.browse.TreeNode
+import org.aetherfeed.app.booru.BooruImageSize
+import org.aetherfeed.app.booru.imageUrl
 import org.aetherfeed.app.domain.BooruPost
+import org.aetherfeed.app.images.RemoteImage
+import org.aetherfeed.app.remote.BooruRemoteView
+import org.aetherfeed.app.remote.RemoteBridge
 import org.aetherfeed.app.ui.browse.ReaderSplit
 import org.aetherfeed.app.ui.theme.SpacingMd
 import org.aetherfeed.app.ui.theme.SpacingSm
@@ -50,6 +66,8 @@ fun BooruScreen(
 ) {
     var selected by remember { mutableStateOf<BooruPost?>(null) }
     val post = selected
+    val view = BooruRemoteView(posts = posts.size, detail = post?.remoteId ?: "")
+    SideEffect { RemoteBridge.booruView = view }
     if (post != null) {
         BooruPostDetail(
             post = post,
@@ -107,6 +125,12 @@ private fun BooruPostGrid(
                 sort,
             ) { 0L }
         }
+    DisposableEffect(visible) {
+        RemoteBridge.onOpen = { index ->
+            scope.launch { visible.getOrNull(index)?.let(onPostOpen) }
+        }
+        onDispose { RemoteBridge.onOpen = null }
+    }
     ReaderSplit(
         nodes = tags,
         selectedId = nodeId,
@@ -118,123 +142,76 @@ private fun BooruPostGrid(
         onSort = { next -> scope.launch { browsePrefs.setSort("booru", next) } },
         modifier = modifier.fillMaxSize(),
     ) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = SpacingMd * 10),
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("booru-grid"),
-        contentPadding = PaddingValues(SpacingMd),
-        horizontalArrangement = Arrangement.spacedBy(SpacingSm),
-        verticalArrangement = Arrangement.spacedBy(SpacingSm),
-    ) {
-        items(visible, key = { it.id }) { post ->
-            val starred = starredIds.contains(post.id)
-            ListItem(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("booru-post-${post.id}")
-                    .clickable { onPostOpen(post) },
-                headlineContent = {
-                    Text(
-                        text = stringResource(R.string.booru_post_label, post.remoteId),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                },
-                supportingContent = {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 150.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("booru-grid"),
+            contentPadding = PaddingValues(SpacingMd),
+            horizontalArrangement = Arrangement.spacedBy(SpacingSm),
+            verticalArrangement = Arrangement.spacedBy(SpacingSm),
+        ) {
+            items(visible, key = { it.id }) { post ->
+                val starred = starredIds.contains(post.id)
+                val label = stringResource(R.string.booru_post_label, post.remoteId)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("booru-post-${post.id}")
+                        .clickable { onPostOpen(post) },
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(0.8f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                    ) {
+                        RemoteImage(
+                            url = post.imageUrl(BooruImageSize.Thumb),
+                            contentDescription = label,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            maxEdge = 480,
+                        )
+                        IconButton(
+                            onClick = { onToggleStar(post) },
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(SpacingSm)
+                                .size(32.dp)
+                                .background(
+                                    Color.Black.copy(alpha = 0.45f),
+                                    RoundedCornerShape(16.dp),
+                                )
+                                .testTag("booru-star-${post.id}"),
+                        ) {
+                            Icon(
+                                imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.Star,
+                                contentDescription = stringResource(
+                                    if (starred) {
+                                        R.string.booru_star_remove_cd
+                                    } else {
+                                        R.string.booru_star_add_cd
+                                    },
+                                ),
+                                tint = if (starred) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    Color.White
+                                },
+                            )
+                        }
+                    }
                     Text(
                         text = post.tags.take(3).joinToString(", "),
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("booru-tags-${post.id}"),
                     )
-                },
-                trailingContent = {
-                    IconButton(
-                        onClick = { onToggleStar(post) },
-                        modifier = Modifier.testTag("booru-star-${post.id}"),
-                    ) {
-                        Icon(
-                            imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.Star,
-                            contentDescription = stringResource(
-                                if (starred) R.string.booru_star_remove_cd else R.string.booru_star_add_cd,
-                            ),
-                            tint = if (starred) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                },
-            )
+                }
+            }
         }
-    }
-    }
-}
-
-@Composable
-private fun BooruPostDetail(
-    post: BooruPost,
-    starred: Boolean,
-    onBack: () -> Unit,
-    onToggleStar: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("booru-detail")
-            .padding(SpacingMd),
-    ) {
-        ListItem(
-            leadingContent = {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier.testTag("booru-back"),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.booru_back_cd),
-                    )
-                }
-            },
-            headlineContent = {
-                Text(
-                    text = stringResource(R.string.booru_post_label, post.remoteId),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            },
-            trailingContent = {
-                IconButton(
-                    onClick = onToggleStar,
-                    modifier = Modifier.testTag("booru-detail-star"),
-                ) {
-                    Icon(
-                        imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.Star,
-                        contentDescription = stringResource(
-                            if (starred) R.string.booru_star_remove_cd else R.string.booru_star_add_cd,
-                        ),
-                    )
-                }
-            },
-        )
-        Text(
-            text = stringResource(R.string.booru_detail_tags_heading),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(top = SpacingSm),
-        )
-        Text(
-            text = post.tags.joinToString(" "),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .padding(top = SpacingSm)
-                .testTag("booru-detail-tags"),
-        )
-        Text(
-            text = post.previewUrl ?: post.fileUrl,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = SpacingMd),
-        )
     }
 }

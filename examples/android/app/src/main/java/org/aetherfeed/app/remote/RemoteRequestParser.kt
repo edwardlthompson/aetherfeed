@@ -16,6 +16,7 @@ data class RemoteRequest(
 object RemoteRequestParser {
     val NAV_TARGETS = setOf("news", "podcasts", "booru", "settings", "about")
     val ACTION_CMDS = setOf("play_pause", "next", "prev", "reload", "back")
+    val IMPORT_KINDS = setOf("news", "podcast")
 
     /** Parses e.g. "POST /nav?target=news HTTP/1.1" into a [RemoteRequest], or null. */
     fun parseRequestLine(line: String?): RemoteRequest? {
@@ -43,6 +44,25 @@ object RemoteRequestParser {
                 val value = if (eq >= 0) pair.substring(eq + 1) else ""
                 decode(key) to decode(value)
             }
+    }
+
+    /**
+     * Import kind for a parsed request. Missing kind defaults to "news"; any
+     * value outside [IMPORT_KINDS] is null so the server can answer 400.
+     */
+    fun importKind(request: RemoteRequest): String? {
+        val raw = request.query["kind"] ?: return "news"
+        return raw.takeIf { it in IMPORT_KINDS }
+    }
+
+    /**
+     * Non-negative whole-number index for POST /open. Returns null for a missing,
+     * non-numeric, negative or Int-overflowing value so the server can answer 400.
+     */
+    fun openIndex(request: RemoteRequest): Int? {
+        val raw = request.query["index"] ?: return null
+        if (raw.isEmpty() || !raw.all { it in '0'..'9' }) return null
+        return raw.toIntOrNull()
     }
 
     private fun decode(value: String): String =

@@ -36,6 +36,8 @@ import org.aetherfeed.app.ui.navigation.AppDestination
 import org.aetherfeed.app.news.ArticleTarget
 import org.aetherfeed.app.news.ImagePolicy
 import org.aetherfeed.app.news.ReaderSettings
+import org.aetherfeed.app.podcasts.MediaControllerPlayback
+import org.aetherfeed.app.podcasts.applyRemoteAction
 import org.aetherfeed.app.ui.theme.ThemeMode
 
 @Composable
@@ -78,6 +80,9 @@ fun AetherFeedScreen(
     val context = LocalContext.current
     val uiScope = rememberCoroutineScope()
     val browsePrefs = remember { BrowsePrefs(context) }
+    val playback = remember { MediaControllerPlayback(context, uiScope) }
+    val player by playback.snapshot.collectAsState()
+    DisposableEffect(playback) { onDispose { playback.release() } }
     val destination by browsePrefs.destination.collectAsState(AppDestination.News)
     var showAddFeed by remember { mutableStateOf(false) }
     var newsArticles by remember { mutableStateOf<List<Article>>(emptyList()) }
@@ -147,35 +152,51 @@ fun AetherFeedScreen(
     // App-scoped remote control (loopback-only server): dispatch /nav and /action.
     DisposableEffect(Unit) {
         RemoteBridge.onNav = { target ->
-            when (target) {
-                "settings" -> onSettingsOpen()
-                "about" -> onAboutOpen()
-                else -> {
-                    val dest =
-                        runCatching {
-                            AppDestination.valueOf(target.replaceFirstChar { it.uppercaseChar() })
-                        }.getOrNull()
-                    if (dest != null) {
-                        uiScope.launch { browsePrefs.setDestination(dest) }
-                        onSettingsClose()
-                        onAboutClose()
+            uiScope.launch {
+                when (target) {
+                    "settings" -> onSettingsOpen()
+                    "about" -> onAboutOpen()
+                    else -> {
+                        val dest =
+                            runCatching {
+                                AppDestination.valueOf(target.replaceFirstChar { it.uppercaseChar() })
+                            }.getOrNull()
+                        if (dest != null) {
+                            RemoteBridge.onReaderAction?.invoke("back")
+                            browsePrefs.setDestination(dest)
+                            onSettingsClose()
+                            onAboutClose()
+                        }
                     }
                 }
             }
         }
         RemoteBridge.onAction = { cmd ->
-            when (cmd) {
-                "back" -> {
-                    newsReading = false
-                    onSettingsClose()
-                    onAboutClose()
+            uiScope.launch {
+                when (cmd) {
+                    "back" -> {
+                        val closedReader = RemoteBridge.onReaderAction?.invoke("back") == true
+                        if (!closedReader) {
+                            newsReading = false
+                            onSettingsClose()
+                            onAboutClose()
+                        }
+                    }
+                    "reload" -> reloadNews()
+                    "next", "prev" -> {
+                        if (RemoteBridge.onReaderAction?.invoke(cmd) != true) {
+                            applyRemoteAction(cmd, playback)
+                        }
+                    }
+                    "play_pause" -> applyRemoteAction(cmd, playback)
                 }
-                "reload" -> uiScope.launch { reloadNews() }
             }
         }
+        RemoteBridge.playerProvider = { playback.snapshot.value }
         onDispose {
             RemoteBridge.onNav = null
             RemoteBridge.onAction = null
+            RemoteBridge.playerProvider = null
         }
     }
 
@@ -345,6 +366,10 @@ fun AetherFeedScreen(
             onReaderTarget = onReaderTarget,
             onReaderScale = onReaderScale,
             onReaderImages = onReaderImages,
+            player = player,
+            onEpisodePicked = { episode, show -> playback.play(episode, show) },
+            onPlayPause = { playback.togglePlayPause() },
+            onSeek = { playback.seekTo(it) },
         )
     }
 }

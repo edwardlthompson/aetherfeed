@@ -4,20 +4,9 @@ import org.aetherfeed.app.domain.BooruPost
 import org.aetherfeed.app.domain.ModuleKind
 import org.aetherfeed.app.domain.Star
 
-enum class BooruSourceKind { Danbooru, Gelbooru, Generic }
-
-data class BooruSource(
-    val id: String,
-    val baseUrl: String,
-    val kind: BooruSourceKind,
-    val defaultTags: List<String> = emptyList(),
-)
-
-data class BooruSearchQuery(
-    val tags: List<String>,
-    val page: Int = 1,
-    val limit: Int = 40,
-)
+typealias BooruSourceKind = org.aetherfeed.shared.domain.booru.BooruSourceKind
+typealias BooruSource = org.aetherfeed.shared.domain.booru.BooruSource
+typealias BooruSearchQuery = org.aetherfeed.shared.domain.booru.BooruSearchQuery
 
 interface BooruAdapter {
     fun mapPosts(rawJson: String, sourceId: String): List<BooruPost>

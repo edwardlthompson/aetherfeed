@@ -19,6 +19,8 @@ sqldelight {
 
 dependencies {
     implementation(project(":shared-domain"))
+    // [GAP] sqlcipher 4.5.0 not on Maven Central — using plain SQLite until encryption module added
+    // See GAPS.md §1 for vault encryption path
     implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
     implementation("app.cash.sqldelight:coroutines-extensions:2.4.1")
     testImplementation(kotlin("test"))

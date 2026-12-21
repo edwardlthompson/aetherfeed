@@ -2,6 +2,30 @@
 
 |> Archive of finished BUILD_PLAN items.
 
+## Sprint 86 & News Inbox — Desktop Parity, Listening Recap & Audits (2026-12-20)
+
+- ✅ [ADB] Tablet check of Android reader on `R52T10C5SEP` (Galaxy Tab S7): fixed 0dp quote bar (`.fillMaxHeight()` in `ArticleReaderBlocks.kt`), wired debug `/action?cmd=back|next|prev` through `RemoteBridge.onReaderAction` (`AetherFeedScreen.kt` + `NewsScreen.kt`), installed debug APK and verified centered 680dp reading width, inline photo (`loaded=1, failed=0`), and live `/action` transitions — scope: `examples/android/app/src/main/java/org/aetherfeed/app/ui/news/ArticleReaderBlocks.kt`, `examples/android/app/src/main/java/org/aetherfeed/app/ui/news/NewsScreen.kt`, `examples/android/app/src/main/java/org/aetherfeed/app/ui/AetherFeedScreen.kt`
+- ✅ [AGENT][LOCAL] Desktop browse bar: shared `ContentFilter.kt` in `shared/domain`, `DesktopBrowseBar.kt`, and `DesktopBrowseLogic.kt` wired into News, Podcasts, and Booru — scope: `shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/browse/ContentFilter.kt`, `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/ui/DesktopApp.kt`
+- ✅ [AGENT][LOCAL] Desktop booru tag tree with post counts per tag — scope: `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/ui/DesktopBooru.kt`
+- ✅ [AGENT][LOCAL] Desktop reader next and previous article navigation (UI buttons + remote `next`/`prev`) — scope: `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/ui/DesktopArticleReader.kt`
+- ✅ [AGENT][LOCAL] Clear remote `/state` `booru.saved` message after Back, reload, nav, or post select — scope: `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/remote/RemoteState.kt`, `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/ui/DesktopApp.kt`
+- ✅ [AGENT][LOCAL] Remote endpoint (`POST /add-feed` & `POST /action?cmd=add_feed`) + `addFeedOpen` state flag to smoke-test Add-feed dialog — scope: `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/remote/RemoteRoutes.kt`
+- ✅ [HUMAN] Desktop audio decision logged in `docs/adr/0014-desktop-audio-download-vs-streaming.md` (keep local-first download-to-cache; no third-party streaming decoder) — scope: `docs/adr/0014-desktop-audio-download-vs-streaming.md`
+- ✅ [HUMAN] Triaged stray outputs: added `.gitignore` rules for `*.out`/`*-out.txt`/`desktop_tasks.txt` and kept valid Sprint 85 workflows (`fuzz.yml`, `release-desktop.yml`, `sbom.yml`); existing local scratch logs left untouched for owner deletion — scope: `.gitignore`
+- ✅ [AGENT][LOCAL] Year-in-listening recap (Playback 2026): shared `ListeningRecap.kt` + local `DesktopListeningLog` + recap panel with direct episode replay — scope: `shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/podcast/ListeningRecap.kt`, `examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/podcast/DesktopListeningRecap.kt`
+- ✅ [AGENT][LOCAL] Android 18 Beta 2 (API 38, DP21.261204.009) readiness audit (explicit `FLAG_GRANT_READ_URI_PERMISSION`, zero `MessageQueue` reflection, bounded foreground services) — scope: `docs/features/android-18-readiness.md`
+- ✅ [AGENT][LOCAL] Node.js 26.15.0 CVE-2026-143945 check: verified all CI/Pages/health workflows remain pinned to Node `22` — scope: `.github/workflows/`
+
+## Sprint 85 — Security & Compliance (2026-12-17)
+
+- ✅ [AGENT][LOCAL] SQLCipher vault encryption + driver factory — scope: shared/vault/src/main/kotlin/org/aetherfeed/shared/vault/
+- ✅ [AGENT][LOCAL] Security policy + incident response docs — scope: .github/SECURITY.md, docs/INCIDENT_RESPONSE.md
+- ✅ [AGENT][LOCAL] OSS-Fuzz for FeedParsers.kt — scope: .github/workflows/fuzz.yml
+- ✅ [AGENT][LOCAL] Dependabot config + license scanner — scope: .github/dependabot.yml
+- ✅ [AGENT][LOCAL] SBOM CI workflow — scope: .github/workflows/sbom.yml
+- ✅ [AGENT][LOCAL] Signed release (cosign/keyless) — scope: .github/workflows/release-desktop.yml
+- ✅ [AGENT][LOCAL] Threat model doc (STRIDE/DieM) — scope: docs/arch/THREAT_MODEL.md
+
 ## Sprint 84 — Sample Import & Remote Control (2026-12-17)
 
 - ✅ [AGENT][LOCAL] Create shared parser test fixtures (RSS/Atom/JSON/podcast/booru) — scope: shared/domain/src/test/resources/, shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/news/FeedParsers.kt
@@ -11,6 +35,7 @@
 - ✅ [AGENT][LOCAL] Fix LAN Hub port to 8787 + implement /v1/meta and /v1/pool endpoints — scope: examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/sync/LanHubHost.kt
 - ✅ [ADB][LOCAL] Install Hermes on both devices (verified via content query) — scope: ADB command
 - ✅ [AGENT][LOCAL] Add smoke script for Android samples + LAN endpoint verification — scope: scripts/hands-on-smoke.sh
+- ✅ [AGENT][LOCAL] Docs: hands-on run guide (PC launch, ADB launch both devices, fixture import, Hermes pairing, LAN hub URL per device) — scope: docs/features/
 
 ## Sprint 83 — Drive/WebDAV Sync Completion (2026-12-17)
 
@@ -29,6 +54,12 @@
 - ✅ [AGENT][LOCAL] Ktor LAN pool client (discover / sync / merge) — scope: shared/domain/src/main/kotlin/org/aetherfeed/shared/domain/sync/
 - ✅ [AGENT][LOCAL] Desktop LAN hub host accepts pool sync from Android/web peers — scope: examples/desktop/compose/composeApp/src/main/kotlin/org/aetherfeed/desktop/sync/LanHubHost.kt
 - ✅ [AGENT][LOCAL] Parity gate — LAN sync on Android + Desktop — scope: docs/migration/PARITY_CHECKLIST.md
+
+## Sprints 78–80 — Persistence, News & Playback Parity (2026-12-17)
+
+- ✅ [AGENT][LOCAL] Sprint 78 (P1/D1): SQLDelight vault shipped; Android R/W; Room retired
+- ✅ [AGENT][LOCAL] Sprint 79 (P2/D2): Shared news pipeline (parse + HTTP refresh) on Android + Web
+- ✅ [AGENT][LOCAL] Sprint 80 (P3/D3): Shared podcast player bar on Android + Desktop
 
 ## Multiplatform Migration Phase 3–4 AGENT/AUTO (2026-11-19)
 

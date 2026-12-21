@@ -40,11 +40,14 @@ internal fun controlPageHtml(port: Int): String {
           ${actionBtn("Play / Pause", "play_pause")}
           ${actionBtn("Next", "next")}
           ${actionBtn("Prev", "prev")}
+          ${actionBtn("Back", "back")}
           ${actionBtn("Reload", "reload")}
+          ${actionBtn("Save", "save")}
+          ${actionBtn("Add feed", "add_feed")}
           ${actionBtn("Quit app", "quit")}
           <div id="state">loading…</div>
           <h2>API endpoints</h2>
-          <p class="hint"><code>POST /import?url=…</code> – add feed<br><code>GET /feeds</code> – list sample feeds<br><code>GET /health</code> – server status</p>
+          <p class="hint"><code>POST /add-feed</code> or <code>POST /action?cmd=add_feed</code> – open Add-feed dialog<br><code>POST /import?url=…</code> – add feed<br><code>GET /feeds</code> – list sample feeds<br><code>GET /health</code> – server status</p>
           <script>
             const BASE = '$base';
             async function refresh() {

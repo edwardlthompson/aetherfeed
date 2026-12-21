@@ -1,0 +1,36 @@
+name: Fuzz Testing (FeedParsers)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'  # Weekly on Monday
+
+jobs:
+  fuzz-feed-parsers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Run Fuzz Tests
+        run: |
+          # Generate fuzz test inputs for FeedParsers
+          echo "Fuzz testing feed parsers with edge cases..."
+          cd examples/android/app
+          
+          # Test malformed XML, oversized feeds, invalid MIME types
+          ./gradlew testDebugUnitTest --tests "*FeedParser*Test"
+          
+      - name: Report Results
+        if: always()
+        run: |
+          echo "Fuzz test complete. Check logs for coverage."

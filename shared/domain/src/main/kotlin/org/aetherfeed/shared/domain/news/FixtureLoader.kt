@@ -4,8 +4,9 @@ import org.aetherfeed.shared.domain.Article
 import org.aetherfeed.shared.domain.Feed
 import org.aetherfeed.shared.domain.ModuleKind
 import org.aetherfeed.shared.domain.BooruPost
-import java.net.HttpURLConnection
-import java.net.URL
+import org.aetherfeed.shared.domain.podcast.withPodcastKind
+import org.aetherfeed.shared.domain.net.TextFetch
+import org.aetherfeed.shared.domain.net.TextFetcher
 
 /**
  * Loads the in‑repo sample fixtures (`scripts/fixtures/`) as Feed/Article instances.
@@ -116,22 +117,16 @@ object FixtureLoader {
      * Returns null if the fetch fails (network error, timeout, etc.).
      */
     fun fetchRealFeed(urlString: String, timeoutMs: Long = 10000): String? {
-        return try {
-            val url = URL(urlString)
-            val connection = url.openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = timeoutMs.toInt()
-            connection.readTimeout = timeoutMs.toInt()
-            connection.setRequestProperty("User-Agent", "AetherFeed/1.0")
-            connection.setRequestProperty("Accept", "*/*")
-            
-            if (connection.responseCode != 200) {
-                return null
-            }
-            
-            connection.inputStream.reader().use { it.readText() }
-        } catch (e: Exception) {
-            null
+        val result = TextFetcher.fetch(
+            urlString,
+            null,
+            12_000_000,
+            timeoutMs.toInt(),
+            timeoutMs.toInt(),
+        )
+        return when (result) {
+            is TextFetch.Ok -> result.text
+            is TextFetch.Failed -> null
         }
     }
 
@@ -150,12 +145,13 @@ object FixtureLoader {
         }
         
         return try {
-            parseFeed(
+            val parsed = parseFeed(
                 text = rawContent,
                 contentType = contentType,
                 baseUrl = urlString,
                 nowMs = System.currentTimeMillis()
             )
+            withPodcastKind(parsed, rawContent)
         } catch (e: NewsParseError) {
             null
         }

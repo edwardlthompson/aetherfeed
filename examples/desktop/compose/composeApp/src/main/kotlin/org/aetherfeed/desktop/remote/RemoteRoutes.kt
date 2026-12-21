@@ -6,7 +6,7 @@ import java.net.URLDecoder
  * Target definitions for the loopback remote control.
  */
 val NAV_TARGETS = setOf("news", "podcasts", "booru", "settings", "about")
-val ACTION_COMMANDS = setOf("play_pause", "next", "prev", "reload", "quit")
+val ACTION_COMMANDS = setOf("play_pause", "next", "prev", "back", "reload", "quit", "save", "add_feed")
 
 data class RemoteRoute(
     val kind: String,
@@ -45,6 +45,15 @@ fun parseRoute(method: String, target: String): RemoteRoute? {
         }
         verb == "POST" && path == "/import" -> {
             RemoteRoute("import", target = params["url"] ?: "", params = params)
+        }
+        verb == "POST" && path == "/add-feed" -> RemoteRoute("action", cmd = "add_feed", params = params)
+        verb == "POST" && path == "/open" -> {
+            val index = params["index"] ?: ""
+            if (index.matches(Regex("\\d+"))) {
+                RemoteRoute("open", target = index, params = params)
+            } else {
+                null
+            }
         }
         else -> null
     }

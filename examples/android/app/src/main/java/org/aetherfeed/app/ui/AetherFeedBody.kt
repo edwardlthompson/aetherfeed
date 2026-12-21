@@ -1,14 +1,18 @@
 package org.aetherfeed.app.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import org.aetherfeed.app.R
 import org.aetherfeed.app.about.DonationsConfig
 import org.aetherfeed.app.domain.Article
@@ -22,9 +26,12 @@ import org.aetherfeed.app.news.ArticleTarget
 import org.aetherfeed.app.news.ImagePolicy
 import org.aetherfeed.app.news.ReaderSettings
 import org.aetherfeed.app.ui.news.NewsScreen
+import org.aetherfeed.app.podcasts.PlaybackSnapshot
+import org.aetherfeed.app.podcasts.nowPlayingLabel
 import org.aetherfeed.app.ui.podcasts.PodcastsScreen
 import org.aetherfeed.app.ui.settings.SettingsScreen
 import org.aetherfeed.app.ui.theme.ThemeMode
+import org.aetherfeed.shared.domain.Episode
 import org.aetherfeed.shared.ui.podcasts.PodcastPlayerBar
 
 @Composable
@@ -71,6 +78,10 @@ fun AetherFeedBody(
     onReaderTarget: (ArticleTarget) -> Unit = {},
     onReaderScale: (Float) -> Unit = {},
     onReaderImages: (ImagePolicy) -> Unit = {},
+    player: PlaybackSnapshot = PlaybackSnapshot(),
+    onEpisodePicked: (Episode, String) -> Unit = { _, _ -> },
+    onPlayPause: () -> Unit = {},
+    onSeek: (Long) -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         when {
@@ -128,12 +139,38 @@ fun AetherFeedBody(
                         },
                     ),
             )
-            destination == AppDestination.Podcasts -> PodcastsScreen(
-                shows = podcastShows,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            )
+            destination == AppDestination.Podcasts -> Column(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            ) {
+                PodcastsScreen(
+                    shows = podcastShows,
+                    onEpisodePicked = onEpisodePicked,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+                if (player.episodeId.isNotBlank()) {
+                    Text(
+                        text = nowPlayingLabel(player),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.testTag("player-title"),
+                    )
+                    if (player.error.isNotBlank()) {
+                        Text(
+                            text = player.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("player-error"),
+                        )
+                    }
+                    PodcastPlayerBar(
+                        playing = player.playing,
+                        positionMs = player.positionMs,
+                        durationMs = player.durationMs,
+                        onPlayPause = onPlayPause,
+                        onSeek = onSeek,
+                        playPauseContentDescription = stringResource(R.string.play_pause),
+                        modifier = Modifier.fillMaxWidth().padding(end = 72.dp),
+                    )
+                }
+            }
             destination == AppDestination.Booru -> BooruScreen(
                 posts = booruPosts,
                 starredIds = booruStarredIds,
@@ -150,20 +187,5 @@ fun AetherFeedBody(
             )
         }
 
-        // Player bar wired to the bottom of the shell when on Podcasts tab.
-        if (destination == AppDestination.Podcasts) {
-            PodcastPlayerBar(
-                playing = false,
-                positionMs = 0L,
-                durationMs = 0L,
-                onPlayPause = {},
-                onSeek = {},
-                playPauseContentDescription = stringResource(R.string.play_pause),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(bottom = innerPadding.calculateBottomPadding()),
-            )
-        }
     }
 }
