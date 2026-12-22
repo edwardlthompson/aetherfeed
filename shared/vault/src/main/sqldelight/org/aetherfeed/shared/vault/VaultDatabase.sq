@@ -14,7 +14,8 @@ CREATE TABLE articles (
   url TEXT NOT NULL,
   publishedAt INTEGER,
   summary TEXT,
-  localPath TEXT
+  localPath TEXT,
+  imageUrl TEXT
 );
 
 CREATE TABLE article_bodies (
@@ -82,12 +83,12 @@ FROM articles
 WHERE id = ?;
 
 insertArticle:
-INSERT OR REPLACE INTO articles (id, feedId, title, url, publishedAt, summary, localPath)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO articles (id, feedId, title, url, publishedAt, summary, localPath, imageUrl)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 updateArticle:
 UPDATE articles
-SET feedId = ?, title = ?, url = ?, publishedAt = ?, summary = ?, localPath = ?
+SET feedId = ?, title = ?, url = ?, publishedAt = ?, summary = ?, localPath = ?, imageUrl = ?
 WHERE id = ?;
 
 deleteArticleById:

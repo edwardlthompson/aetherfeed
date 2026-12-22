@@ -20,6 +20,7 @@
     "@biomejs/biome": "^2.6.10",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
+    "@types/qrcode": "^1.5.6",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^4.11.0",
     "jsdom": "^31.2.0",
@@ -39,5 +40,8 @@
     "proxy-agent": ">=8.0.2",
     "postcss": ">=8.5.23",
     "source-map-js": ">=1.2.2"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }

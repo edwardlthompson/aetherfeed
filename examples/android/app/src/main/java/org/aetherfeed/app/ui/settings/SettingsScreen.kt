@@ -13,6 +13,8 @@ import org.aetherfeed.shared.domain.ArticleTarget as SharedTarget
 import org.aetherfeed.shared.domain.ImagePolicy as SharedImages
 import org.aetherfeed.shared.domain.ReaderSettings as SharedReaderSettings
 import org.aetherfeed.shared.ui.settings.SettingsLabels
+import org.aetherfeed.app.sync.LanPoolConfig
+import org.aetherfeed.shared.domain.LanPoolConfig as SharedLanPoolConfig
 import org.aetherfeed.shared.ui.settings.SettingsScreen as SharedSettingsScreen
 
 @Composable
@@ -27,6 +29,12 @@ fun SettingsScreen(
     onUpdateCheckChange: (Boolean) -> Unit,
     onLanSave: (hubUrl: String, passphrase: String) -> Unit = { _, _ -> },
     onLanSync: () -> Unit = {},
+    onLanDisconnect: () -> Unit = {},
+    onPairFromLink: (String) -> Unit = {},
+    onScanQr: () -> Unit = {},
+    pendingPair: LanPoolConfig? = null,
+    onPairConfirm: (LanPoolConfig) -> Unit = {},
+    onPairCancel: () -> Unit = {},
     readerSettings: ReaderSettings = ReaderSettings(),
     onReaderTarget: (ArticleTarget) -> Unit = {},
     onReaderScale: (Float) -> Unit = {},
@@ -57,6 +65,9 @@ fun SettingsScreen(
                 lanIdle = stringResource(R.string.settings_lan_pool_idle),
                 lanSave = stringResource(R.string.settings_lan_pool_save),
                 lanSync = stringResource(R.string.settings_lan_pool_sync),
+                lanScanQr = stringResource(R.string.settings_lan_scan_qr),
+                lanPasteLink = stringResource(R.string.settings_lan_paste_link),
+                lanDisconnect = stringResource(R.string.settings_lan_disconnect),
                 aboutOpen = stringResource(R.string.about_open),
                 close = stringResource(R.string.settings_close),
                 openerTitle = stringResource(R.string.feed_opener_title),
@@ -89,6 +100,12 @@ fun SettingsScreen(
         onUpdateCheckChange = onUpdateCheckChange,
         onLanSave = onLanSave,
         onLanSync = onLanSync,
+        onLanDisconnect = onLanDisconnect,
+        onPairFromLink = onPairFromLink,
+        onScanQr = onScanQr,
+        pendingPair = pendingPair?.toShared(),
+        onPairConfirm = { config -> onPairConfirm(config.toApp()) },
+        onPairCancel = onPairCancel,
         onReaderTarget = { onReaderTarget(it.toApp()) },
         onReaderScale = onReaderScale,
         onReaderImages = { onReaderImages(it.toApp()) },
@@ -108,3 +125,6 @@ private fun ReaderSettings.toShared() =
 private fun SharedTarget.toApp(): ArticleTarget = ArticleTarget.valueOf(name)
 
 private fun SharedImages.toApp(): ImagePolicy = ImagePolicy.valueOf(name)
+
+private fun LanPoolConfig.toShared(): SharedLanPoolConfig = SharedLanPoolConfig(hubUrl, passphrase)
+private fun SharedLanPoolConfig.toApp(): LanPoolConfig = LanPoolConfig(hubUrl, passphrase)

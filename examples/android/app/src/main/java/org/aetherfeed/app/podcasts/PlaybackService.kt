@@ -52,7 +52,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     private companion object {
-        const val SEEK_BACK_MS = 15_000L
+        const val SEEK_BACK_MS = 10_000L
         const val SEEK_FORWARD_MS = 30_000L
     }
 }

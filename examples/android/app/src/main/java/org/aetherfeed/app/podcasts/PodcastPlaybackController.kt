@@ -33,6 +33,11 @@ interface PodcastPlaybackController {
 
     fun seekBack()
 
+    /** Skip relative to the current position (negative = back). */
+    fun skipBy(deltaMs: Long) {}
+
+    fun setSpeed(speed: Float) {}
+
     fun release()
 }
 
@@ -62,6 +67,10 @@ class MediaControllerPlayback(
             override fun onPlaybackStateChanged(playbackState: Int) {
                 update { it.copy(state = PlaybackSnapshot.stateName(playbackState)) }
                 if (playbackState == Player.STATE_READY) refreshPosition()
+            }
+
+            override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
+                update { it.copy(speed = playbackParameters.speed) }
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -112,6 +121,8 @@ class MediaControllerPlayback(
                 state = "buffering",
                 playing = false,
                 error = "",
+                speed = _snapshot.value.speed,
+                artworkUrl = episode.imageUrl.orEmpty(),
             )
         }
         val connected = controller
@@ -131,6 +142,9 @@ class MediaControllerPlayback(
             MediaMetadata.Builder()
                 .setTitle(episode.title)
                 .setArtist(showTitle)
+                .apply {
+                    episode.imageUrl?.takeIf { it.isNotBlank() }?.let { setArtworkUri(android.net.Uri.parse(it)) }
+                }
                 .build()
         val item =
             MediaItem.Builder()
@@ -175,6 +189,16 @@ class MediaControllerPlayback(
 
     override fun seekBack() {
         controller?.seekBack()
+    }
+
+    override fun skipBy(deltaMs: Long) {
+        val c = controller ?: return
+        val duration = c.duration.takeIf { it > 0L } ?: Long.MAX_VALUE
+        c.seekTo((c.currentPosition + deltaMs).coerceIn(0L, duration))
+    }
+
+    override fun setSpeed(speed: Float) {
+        controller?.setPlaybackSpeed(speed.coerceIn(0.5f, 3f))
     }
 
     override fun release() {

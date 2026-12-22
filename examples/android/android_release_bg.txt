@@ -1,0 +1,142 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :shared-ui:preBuild UP-TO-DATE
+> Task :shared-domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared-vault:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :shared-ui:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :shared-ui:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :shared-ui:mergeReleaseNativeLibs NO-SOURCE
+> Task :shared-ui:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :shared-ui:generateReleaseResources UP-TO-DATE
+> Task :shared-ui:packageReleaseResources UP-TO-DATE
+> Task :shared-ui:processReleaseNavigationResources UP-TO-DATE
+> Task :shared-ui:parseReleaseLocalResources UP-TO-DATE
+> Task :shared-ui:generateReleaseRFile UP-TO-DATE
+> Task :shared-ui:javaPreCompileRelease UP-TO-DATE
+> Task :shared-ui:writeReleaseAarMetadata UP-TO-DATE
+> Task :shared-ui:extractDeepLinksRelease UP-TO-DATE
+> Task :shared-ui:processReleaseManifest UP-TO-DATE
+> Task :shared-ui:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :shared-ui:compileReleaseLibraryResources UP-TO-DATE
+> Task :shared-ui:prepareReleaseArtProfile UP-TO-DATE
+> Task :shared-ui:generateReleaseAssets UP-TO-DATE
+> Task :shared-ui:mergeReleaseAssets UP-TO-DATE
+> Task :shared-ui:extractProguardFiles UP-TO-DATE
+> Task :shared-ui:prepareLintJarForPublish UP-TO-DATE
+> Task :shared-vault:generateMainVaultDatabaseInterface UP-TO-DATE
+> Task :shared-vault:processResources NO-SOURCE
+> Task :shared-domain:compileKotlin UP-TO-DATE
+> Task :shared-domain:compileJava NO-SOURCE
+> Task :shared-domain:processResources NO-SOURCE
+> Task :shared-domain:classes UP-TO-DATE
+> Task :shared-domain:jar UP-TO-DATE
+> Task :shared-vault:compileKotlin UP-TO-DATE
+> Task :shared-vault:compileJava NO-SOURCE
+> Task :shared-vault:classes UP-TO-DATE
+> Task :shared-vault:jar UP-TO-DATE
+> Task :shared-ui:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:generateReleaseRFile UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :shared-ui:compileReleaseKotlin UP-TO-DATE
+> Task :shared-ui:compileReleaseJavaWithJavac NO-SOURCE
+> Task :shared-ui:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :shared-ui:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :shared-ui:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :shared-ui:compressReleaseJavaRes UP-TO-DATE
+> Task :shared-ui:createFullJarRelease UP-TO-DATE
+> Task :shared-ui:generateReleaseLintModel UP-TO-DATE
+> Task :shared-ui:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :app:kspReleaseKotlin UP-TO-DATE
+> Task :shared-ui:extractReleaseAnnotations UP-TO-DATE
+> Task :shared-ui:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :shared-ui:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :shared-ui:mergeReleaseJavaResource UP-TO-DATE
+> Task :shared-ui:syncReleaseLibJars UP-TO-DATE
+> Task :shared-ui:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :shared-ui:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :shared-ui:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :shared-ui:generateReleaseLintVitalModel UP-TO-DATE
+> Task :shared-ui:stripReleaseDebugSymbols NO-SOURCE
+> Task :shared-ui:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :shared-ui:bundleReleaseAar UP-TO-DATE
+> Task :shared-ui:mergeReleaseResources UP-TO-DATE
+> Task :shared-ui:verifyReleaseResources UP-TO-DATE
+> Task :shared-ui:assembleRelease UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:desugarReleaseFileDependencies UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexRelease UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:compressReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:sdkReleaseDependencyData UP-TO-DATE
+> Task :app:validateSigningRelease FAILED
+> Task :app:processReleaseResources
+
+> Task :app:compileReleaseKotlin
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/MainActivity.kt:57:27 Unused return value of 'hashCode'.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:18:13 'class MasterKey : Any' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:18:23 'constructor(p0: Context): MasterKey.Builder' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:19:31 'class MasterKey : Any' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:19:41 'enum class KeyScheme : Enum<MasterKey.KeyScheme!>' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:22:13 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:26:17 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:26:44 'enum class PrefKeyEncryptionScheme : Enum<EncryptedSharedPreferences.PrefKeyEncryptionScheme!>' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:27:17 'class EncryptedSharedPreferences : Any, SharedPreferences' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/data/VaultPassphraseStore.kt:27:44 'enum class PrefValueEncryptionScheme : Enum<EncryptedSharedPreferences.PrefValueEncryptionScheme!>' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/news/NewsFeedRefresh.kt:24:17 Unused return value of 'runCatching'.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/notify/UnifiedPushConnector.kt:9:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/notify/UnifiedPushConnector.kt:9:35 'fun registerApp(context: Context, instance: String = ..., messageForDistributor: String? = ..., vapid: String? = ...): Unit' is deprecated. Renamed.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/sync/FeedChangeNotifier.kt:20:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/booru/BooruScreen.kt:132:13 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/booru/BooruScreen.kt:189:9 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/insets/SystemBars.kt:17:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/insets/SystemBars.kt:18:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/news/NewsScreen.kt:186:13 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/edwar/AetherFeed/examples/android/app/src/main/java/org/aetherfeed/app/ui/podcasts/PodcastsScreen.kt:92:21 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+
+[Incubating] Problems report is available at: file:///C:/Users/edwar/AetherFeed/examples/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:validateSigningRelease' (registered by plugin 'com.android.internal.application').
+> Trailing char < > at index 45: C:\Users\edwar\.android\aetherfeed-upload.jks 
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 31s
+79 actionable tasks: 3 executed, 76 up-to-date

@@ -96,6 +96,7 @@ private fun parseRssFeed(xml: String, baseUrl: String, nowMs: Long): FeedDocumen
                 publishedAt = null,
                 summary = firstTagText(block, "description"),
                 localPath = null,
+                imageUrl = xmlItemImage(block),
             )
         }.toList()
     if (articles.isEmpty()) {
@@ -131,6 +132,7 @@ private fun parseAtomFeed(xml: String, baseUrl: String, nowMs: Long): FeedDocume
                 publishedAt = null,
                 summary = firstTagText(block, "summary") ?: firstTagText(block, "content"),
                 localPath = null,
+                imageUrl = xmlItemImage(block),
             )
         }.toList()
     if (articles.isEmpty()) {
@@ -238,6 +240,8 @@ internal fun parseJsonFeed(text: String, baseUrl: String, nowMs: Long): FeedDocu
                         publishedAt = null,
                         summary = item.str("summary"),
                         localPath = null,
+                        imageUrl = item.str("image") ?: item.str("banner_image")
+                            ?: firstHtmlImage(item.str("content_html")),
                     ),
                 )
             }

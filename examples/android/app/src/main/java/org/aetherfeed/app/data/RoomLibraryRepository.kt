@@ -87,10 +87,10 @@ private fun FeedEntity.toDomain() = Feed(id, title, url, kind, siteUrl, updatedA
 private fun Feed.toEntity() = FeedEntity(id, title, url, kind, siteUrl, updatedAt)
 
 private fun ArticleEntity.toDomain() =
-    Article(id, feedId, title, url, publishedAt, summary, localPath)
+    Article(id, feedId, title, url, publishedAt, summary, localPath, imageUrl)
 
 private fun Article.toEntity() =
-    ArticleEntity(id, feedId, title, url, publishedAt, summary, localPath)
+    ArticleEntity(id, feedId, title, url, publishedAt, summary, localPath, imageUrl)
 
 private fun ReadStateEntity.toDomain() = ReadState(targetId, module, status, updatedAt)
 

@@ -23,6 +23,7 @@ data class Article(
     val publishedAt: Long? = null,
     val summary: String? = null,
     val localPath: String? = null,
+    val imageUrl: String? = null,
 )
 
 data class PodcastShow(
@@ -40,6 +41,7 @@ data class Episode(
     val durationMs: Long? = null,
     val publishedAt: Long? = null,
     val localPath: String? = null,
+    val imageUrl: String? = null,
 )
 
 data class BooruPost(

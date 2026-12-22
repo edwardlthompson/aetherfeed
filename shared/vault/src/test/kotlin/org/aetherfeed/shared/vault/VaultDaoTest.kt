@@ -68,6 +68,7 @@ class VaultDaoTest {
             publishedAt = 1_234_567_890L,
             summary = "Summary",
             localPath = null,
+            imageUrl = null,
         )
         dao.insertArticle(article)
         assertEquals("Test Article", dao.getArticleById("article1")?.title)

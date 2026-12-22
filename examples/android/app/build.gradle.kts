@@ -112,6 +112,9 @@ dependencies {
         exclude(group = "com.google.crypto.tink", module = "tink")
     }
 
+    // FOSS Apache-2.0 QR scanner for pairing
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")

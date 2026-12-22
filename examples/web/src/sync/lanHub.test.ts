@@ -6,10 +6,10 @@ describe("lanHub", () => {
   it("delegates status/start/stop to invoke", async () => {
     const status = {
       running: true,
-      port: 8787,
+      port: 8797,
       etag: "1",
       authSaltB64: "abc",
-      lanUrls: ["http://127.0.0.1:8787"],
+      lanUrls: ["http://127.0.0.1:8797"],
     };
     const invoke = vi.fn(async (cmd: string) => {
       if (cmd === "lan_hub_status" || cmd === "lan_hub_start" || cmd === "lan_hub_stop") {
@@ -19,9 +19,9 @@ describe("lanHub", () => {
     });
     const tauri = invoke as unknown as TauriInvoke;
     await expect(lanHubStatus(tauri)).resolves.toEqual(status);
-    await expect(lanHubStart("secret", 8787, tauri)).resolves.toEqual(status);
+    await expect(lanHubStart("secret", 8797, tauri)).resolves.toEqual(status);
     await expect(lanHubStop(tauri)).resolves.toEqual(status);
-    expect(invoke).toHaveBeenCalledWith("lan_hub_start", { passphrase: "secret", port: 8787 });
+    expect(invoke).toHaveBeenCalledWith("lan_hub_start", { passphrase: "secret", port: 8797 });
   });
 
   it("rejects empty passphrase", async () => {

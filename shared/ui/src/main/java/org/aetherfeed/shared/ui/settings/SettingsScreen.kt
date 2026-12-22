@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +16,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +31,7 @@ import org.aetherfeed.shared.domain.ArticleTarget
 import org.aetherfeed.shared.domain.ImagePolicy
 import org.aetherfeed.shared.domain.ReaderScale
 import org.aetherfeed.shared.domain.ReaderSettings
+import org.aetherfeed.shared.domain.LanPoolConfig
 import org.aetherfeed.shared.ui.theme.SpacingMd
 import org.aetherfeed.shared.ui.theme.ThemeMode
 import kotlin.math.abs
@@ -46,6 +51,9 @@ data class SettingsLabels(
     val lanIdle: String,
     val lanSave: String,
     val lanSync: String,
+    val lanScanQr: String,
+    val lanPasteLink: String,
+    val lanDisconnect: String,
     val aboutOpen: String,
     val close: String,
     val openerTitle: String,
@@ -56,6 +64,11 @@ data class SettingsLabels(
     val imagesTitle: String,
     val imagesBody: String,
     val imagePolicies: Map<ImagePolicy, String>,
+    val pairConfirmTitle: String = "Pairing Request",
+    val pairConfirmHub: String = "Hub URL:",
+    val pairConfirmPass: String = "Passphrase:",
+    val pairConfirmAccept: String = "Accept",
+    val pairConfirmCancel: String = "Cancel",
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,6 +87,12 @@ fun SettingsScreen(
     onUpdateCheckChange: (Boolean) -> Unit,
     onLanSave: (hubUrl: String, passphrase: String) -> Unit = { _, _ -> },
     onLanSync: () -> Unit = {},
+    onLanDisconnect: () -> Unit = {},
+    onPairFromLink: (String) -> Unit = {},
+    onScanQr: () -> Unit = {},
+    pendingPair: LanPoolConfig? = null,
+    onPairConfirm: (LanPoolConfig) -> Unit = {},
+    onPairCancel: () -> Unit = {},
     onReaderTarget: (ArticleTarget) -> Unit = {},
     onReaderScale: (Float) -> Unit = {},
     onReaderImages: (ImagePolicy) -> Unit = {},
@@ -151,14 +170,21 @@ fun SettingsScreen(
             onValueChange = { hubDraft = it },
             label = { Text(labels.lanHub) },
             singleLine = true,
-            modifier = Modifier.testTag("settings-lan-hub"),
+            modifier = Modifier.fillMaxWidth().testTag("settings-lan-hub"),
         )
+        var passVisible by remember { mutableStateOf(false) }
         OutlinedTextField(
             value = passDraft,
             onValueChange = { passDraft = it },
             label = { Text(labels.lanPassphrase) },
             singleLine = true,
-            modifier = Modifier.testTag("settings-lan-pass"),
+            visualTransformation = if (passVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { passVisible = !passVisible }) {
+                    Text(if (passVisible) "Hide" else "Show")
+                }
+            },
+            modifier = Modifier.fillMaxWidth().testTag("settings-lan-pass"),
         )
         Text(
             lanPoolStatus.ifBlank { labels.lanIdle },
@@ -168,6 +194,32 @@ fun SettingsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
             OutlinedButton(onClick = { onLanSave(hubDraft, passDraft) }) { Text(labels.lanSave) }
             Button(onClick = onLanSync, modifier = Modifier.testTag("settings-lan-sync")) { Text(labels.lanSync) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
+            OutlinedButton(onClick = onScanQr, modifier = Modifier.testTag("settings-lan-scan-qr")) { Text(labels.lanScanQr) }
+            OutlinedButton(onClick = onLanDisconnect, modifier = Modifier.testTag("settings-lan-disconnect")) { Text(labels.lanDisconnect) }
+        }
+        var linkDraft by remember { mutableStateOf("") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpacingMd)) {
+            OutlinedTextField(
+                value = linkDraft,
+                onValueChange = { linkDraft = it },
+                label = { Text(labels.lanPasteLink) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().weight(1f).testTag("settings-lan-paste-link"),
+            )
+            OutlinedButton(onClick = { onPairFromLink(linkDraft) }, modifier = Modifier.testTag("settings-lan-paste-btn")) { Text(labels.lanPasteLink) }
+        }
+        // Pairing confirmation dialog (inline for simplicity)
+        pendingPair?.let { pair ->
+            Column(modifier = Modifier.fillMaxWidth().padding(SpacingMd)) {
+                Text(labels.pairConfirmTitle, style = MaterialTheme.typography.titleMedium)
+                Text("${labels.pairConfirmHub} ${pair.hubUrl}", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(SpacingMd), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { onPairConfirm(pair) }, modifier = Modifier.weight(1f).testTag("settings-pair-accept")) { Text(labels.pairConfirmAccept) }
+                    OutlinedButton(onClick = onPairCancel, modifier = Modifier.weight(1f).testTag("settings-pair-cancel")) { Text(labels.pairConfirmCancel) }
+                }
+            }
         }
         OutlinedButton(onClick = onAboutOpen, modifier = Modifier.testTag("settings-about")) { Text(labels.aboutOpen) }
         Button(onClick = onBack) { Text(labels.close) }

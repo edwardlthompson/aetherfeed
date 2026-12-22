@@ -31,8 +31,10 @@ import org.aetherfeed.app.podcasts.nowPlayingLabel
 import org.aetherfeed.app.ui.podcasts.PodcastsScreen
 import org.aetherfeed.app.ui.settings.SettingsScreen
 import org.aetherfeed.app.ui.theme.ThemeMode
+import org.aetherfeed.app.sync.LanPoolConfig
 import org.aetherfeed.shared.domain.Episode
 import org.aetherfeed.shared.ui.podcasts.PodcastPlayerBar
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun AetherFeedBody(
@@ -73,6 +75,12 @@ fun AetherFeedBody(
     lanPassphrase: String = "",
     onLanSave: (String, String) -> Unit = { _, _ -> },
     onLanSync: () -> Unit = {},
+    onLanDisconnect: () -> Unit = {},
+    onPairFromLink: (String) -> Unit = {},
+    onScanQr: () -> Unit = {},
+    pendingPair: org.aetherfeed.app.sync.LanPoolConfig? = null,
+    onPairConfirm: (org.aetherfeed.app.sync.LanPoolConfig) -> Unit = {},
+    onPairCancel: () -> Unit = {},
     isOnline: Boolean = true,
     readerSettings: ReaderSettings = ReaderSettings(),
     onReaderTarget: (ArticleTarget) -> Unit = {},
@@ -82,6 +90,8 @@ fun AetherFeedBody(
     onEpisodePicked: (Episode, String) -> Unit = { _, _ -> },
     onPlayPause: () -> Unit = {},
     onSeek: (Long) -> Unit = {},
+    onSkip: (Long) -> Unit = {},
+    onSpeedChange: (Float) -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         when {
@@ -108,6 +118,12 @@ fun AetherFeedBody(
                 onUpdateCheckChange = onUpdateCheckChange,
                 onLanSave = onLanSave,
                 onLanSync = onLanSync,
+                onLanDisconnect = onLanDisconnect,
+                onPairFromLink = onPairFromLink,
+                onScanQr = onScanQr,
+                pendingPair = pendingPair,
+                onPairConfirm = onPairConfirm,
+                onPairCancel = onPairCancel,
                 readerSettings = readerSettings,
                 onReaderTarget = onReaderTarget,
                 onReaderScale = onReaderScale,
@@ -168,6 +184,23 @@ fun AetherFeedBody(
                         onSeek = onSeek,
                         playPauseContentDescription = stringResource(R.string.play_pause),
                         modifier = Modifier.fillMaxWidth().padding(end = 72.dp),
+                        speed = player.speed,
+                        onSpeedChange = onSpeedChange,
+                        onSkip = onSkip,
+                        artwork = if (player.artworkUrl.isNotBlank()) {
+                            {
+                                org.aetherfeed.app.images.RemoteImage(
+                                    url = player.artworkUrl,
+                                    contentDescription = null,
+                                    maxEdge = 256,
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .testTag("player-artwork"),
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             }

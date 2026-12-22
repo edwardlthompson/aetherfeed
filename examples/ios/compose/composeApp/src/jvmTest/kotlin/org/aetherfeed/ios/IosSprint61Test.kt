@@ -22,7 +22,7 @@ class IosSprint61Test {
     fun lanPoolClientRequiresHubAndPassphrase() {
         val client = LanPoolClientStub()
         assertEquals("Set hub URL and passphrase", client.syncNow())
-        client.configure(LanPoolSettings(hubUrl = "http://127.0.0.1:8787", passphrase = "secret"))
+        client.configure(LanPoolSettings(hubUrl = "http://127.0.0.1:8797", passphrase = "secret"))
         assertEquals("LAN sync queued (stub client).", client.syncNow())
     }
 }

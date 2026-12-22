@@ -37,8 +37,11 @@
     <string name="settings_lan_pool_passphrase">Shared passphrase</string>
     <string name="settings_lan_pool_save">Save LAN settings</string>
     <string name="settings_lan_pool_sync">Sync now</string>
+    <string name="settings_lan_scan_qr">Scan QR Code</string>
+    <string name="settings_lan_paste_link">Paste Pair Link</string>
+    <string name="settings_lan_disconnect">Disconnect</string>
     <string name="settings_lan_pool_idle">LAN pool idle</string>
-    <string name="settings_lan_pool_hint">Same hub URL + passphrase on phone, tablet, and desktop (e.g. http://10.0.0.7:8787).</string>
+    <string name="settings_lan_pool_hint">Same hub URL + passphrase on phone, tablet, and desktop (e.g. http://10.0.0.7:8797).</string>
     <string name="add_feed_fab_cd">Add feed</string>
     <string name="add_feed_title">Add subscription</string>
     <string name="add_feed_url">Feed or site URL</string>
@@ -112,4 +115,11 @@
     <string name="booru_open_original">Open original</string>
     <string name="booru_save">Save</string>
     <string name="booru_saving">Saving to Pictures/AetherFeed</string>
+    <string name="booru_prev_cd">Previous</string>
+    <string name="booru_next_cd">Next</string>
+    <string name="booru_gallery_position">%1$d / %2$d</string>
+    <string name="filter_feeds">Feeds</string>
+    <string name="pair_dialog_title">Pair with AetherFeed Desktop?</string>
+    <string name="pair_dialog_confirm">Pair &amp; Sync</string>
+    <string name="pair_dialog_cancel">Cancel</string>
 </resources>

@@ -6,7 +6,13 @@ import { assetUrl } from "./assetUrl";
 import { t } from "./i18n";
 import { loadActiveModule, saveActiveModule } from "./settings/browsePrefs";
 import { syncLanPoolOnStartup } from "./sync/startupSync";
+import { importComposeSeedFeeds } from "./sync/seedImport";
+import { loadLocalPool } from "./sync/lanPoolStorage";
+import { loadLanClientPrefs } from "./sync/lanClientPrefs";
+import { lanHubStart } from "./sync/lanHub";
 import { initTheme, subscribeThemeChange } from "./theme";
+import { refreshNewsArticles } from "./news/refreshNews";
+import { refreshPodcastEpisodes } from "./podcasts/refreshPodcasts";
 
 function isUpdateAvailableStatus(status: string): boolean {
   return status.startsWith(t("about.update.available"));
@@ -57,6 +63,28 @@ export function bootstrapApp(appRoot: HTMLDivElement): void {
   initTheme();
   subscribeThemeChange(() => render());
   render();
+
+  // Auto-import Compose seed feeds when pool is empty (Desktop Tauri only)
+  void (async () => {
+    const pool = loadLocalPool();
+    if (pool.subs.length === 0) {
+      const imported = await importComposeSeedFeeds().catch(() => 0);
+      if (imported > 0) {
+        refreshNewsArticles().catch(() => {});
+        refreshPodcastEpisodes().catch(() => {});
+        render();
+      }
+    }
+  })();
+
+  // Auto-start LAN Hub if passphrase is set (Desktop Tauri only)
+  void (async () => {
+    const prefs = loadLanClientPrefs();
+    if (prefs.passphrase.trim()) {
+      lanHubStart(prefs.passphrase).catch(() => {});
+    }
+  })();
+
   void syncLanPoolOnStartup()
     .then((did) => {
       if (did) render();
@@ -76,6 +104,14 @@ export function bootstrapApp(appRoot: HTMLDivElement): void {
 
   window.addEventListener("online", render);
   window.addEventListener("offline", render);
+
+  // Listen for Tauri "open-settings" event (from tray menu)
+  if (typeof (window as any).__TAURI__ !== "undefined") {
+    (window as any).__TAURI__.event?.listen("open-settings", () => {
+      state = { ...state, showSettings: true, showAbout: false };
+      render();
+    });
+  }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

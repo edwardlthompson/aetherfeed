@@ -38,6 +38,8 @@ import org.aetherfeed.app.browse.BrowsePrefs
 import org.aetherfeed.app.browse.ContentFilter
 import org.aetherfeed.app.browse.ModuleBrowseState
 import org.aetherfeed.app.domain.Feed
+import org.aetherfeed.app.images.RemoteImage
+import androidx.compose.foundation.layout.size
 import org.aetherfeed.app.podcasts.EpisodeLoad
 import org.aetherfeed.app.podcasts.PodcastEpisodeSource
 import org.aetherfeed.app.podcasts.formatDuration
@@ -96,7 +98,9 @@ fun PodcastsScreen(
 
     fun pick(episode: Episode, title: String) {
         lastPicked = episode.title
-        onEpisodePicked(episode, title)
+        val art = episode.imageUrl
+            ?: (loadState as? EpisodeLoad.Loaded)?.list?.imageUrl
+        onEpisodePicked(episode.copy(imageUrl = art), title)
     }
 
     fun closeShow() {
@@ -225,7 +229,23 @@ fun PodcastsScreen(
                                 listOf(duration, date)
                                     .filter { it.isNotEmpty() }
                                     .joinToString(" \u00b7 ")
+                            val art = episode.imageUrl ?: state.list.imageUrl
                             ListItem(
+                                leadingContent =
+                                    if (art != null) {
+                                        {
+                                            RemoteImage(
+                                                url = art,
+                                                contentDescription = null,
+                                                maxEdge = 256,
+                                                modifier = Modifier
+                                                    .size(56.dp)
+                                                    .testTag("podcast-art-${episode.id}"),
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
                                 headlineContent = { Text(episode.title) },
                                 supportingContent =
                                     if (subtitle.isEmpty()) {

@@ -37,6 +37,7 @@ export type Episode = {
   durationMs?: number;
   publishedAt?: number;
   localPath?: string;
+  artworkUrl?: string;
 };
 
 export type BooruPost = {

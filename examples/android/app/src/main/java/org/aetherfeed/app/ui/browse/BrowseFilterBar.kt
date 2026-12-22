@@ -1,7 +1,11 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package org.aetherfeed.app.ui.browse
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,9 +18,13 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,44 +102,51 @@ private fun TreeRows(
 private fun SortMenu(
     sort: SortOrder,
     onSort: (SortOrder) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val sortLabel =
         stringResource(
             if (sort == SortOrder.Newest) R.string.filter_sort_newest else R.string.filter_sort_oldest,
         )
-    OutlinedTextField(
-        value = sortLabel,
-        onValueChange = {},
-        readOnly = true,
-        label = { Text(stringResource(R.string.filter_sort)) },
-        trailingIcon = {
-            Text(
-                text = if (expanded) "▴" else "▾",
-                modifier = Modifier.padding(horizontal = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
+    Box(modifier = modifier) {
+        FilterChip(
+            selected = false,
+            onClick = { expanded = true },
+            label = { Text(sortLabel, maxLines = 1) },
+            leadingIcon = {
+                Text(
+                    text = stringResource(R.string.filter_sort),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            },
+            trailingIcon = {
+                Text(
+                    text = if (expanded) "▴" else "▾",
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            },
+            modifier = Modifier.testTag("filter-sort"),
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.filter_sort_newest)) },
+                onClick = {
+                    onSort(SortOrder.Newest)
+                    expanded = false
+                },
             )
-        },
-        modifier = Modifier.width(180.dp).testTag("filter-sort"),
-    )
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-    ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.filter_sort_newest)) },
-            onClick = {
-                onSort(SortOrder.Newest)
-                expanded = false
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.filter_sort_oldest)) },
-            onClick = {
-                onSort(SortOrder.Oldest)
-                expanded = false
-            },
-        )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.filter_sort_oldest)) },
+                onClick = {
+                    onSort(SortOrder.Oldest)
+                    expanded = false
+                },
+            )
+        }
     }
 }
 
@@ -148,34 +163,99 @@ fun ReaderSplit(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Row(modifier = modifier.fillMaxWidth().testTag("browse-layout")) {
-        ReaderNavPane(
-            nodes = nodes,
-            selectedId = selectedId,
-            onSelect = onSelect,
-            modifier = Modifier.width(200.dp).fillMaxHeight(),
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier =
-                    Modifier
+    BoxWithConstraints(modifier = modifier.testTag("browse-layout")) {
+        val isCompact = maxWidth < 600.dp
+
+        if (isCompact) {
+            // Compact phone portrait layout
+            var showFeedsSheet by remember { mutableStateOf(false) }
+            
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Top toolbar Row
+                Row(
+                    modifier = Modifier
                         .fillMaxWidth()
-                        .padding(SpacingSm)
-                        .testTag("list-toolbar"),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = unreadOnly,
-                        onCheckedChange = onUnreadOnly,
-                        modifier = Modifier.testTag("filter-unread"),
-                    )
-                    Text(unreadLabel, style = MaterialTheme.typography.bodyMedium)
+                        .padding(horizontal = SpacingSm, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Feeds button that opens ModalBottomSheet
+                    OutlinedButton(
+                        onClick = { showFeedsSheet = true },
+                        modifier = Modifier.testTag("browse-feeds-button"),
+                    ) {
+                        Text(stringResource(R.string.filter_feeds))
+                    }
+                    
+                    // Unread checkbox + label
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = unreadOnly,
+                            onCheckedChange = onUnreadOnly,
+                            modifier = Modifier.testTag("filter-unread"),
+                        )
+                        Text(unreadLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    }
+                    
+                    // SortMenu
+                    SortMenu(sort, onSort)
                 }
-                SortMenu(sort, onSort)
+                
+                // Content takes full width
+                content()
             }
-            content()
+            
+            // ModalBottomSheet for feeds navigation
+            if (showFeedsSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showFeedsSheet = false },
+                    sheetState = rememberModalBottomSheetState(),
+                ) {
+                    Column(modifier = Modifier.padding(SpacingSm)) {
+                        Text("Select a feed", style = MaterialTheme.typography.titleMedium)
+                        ReaderNavPane(
+                            nodes = nodes,
+                            selectedId = selectedId,
+                            onSelect = { 
+                                onSelect(it)
+                                showFeedsSheet = false
+                            },
+                        )
+                    }
+                }
+            }
+        } else {
+            // Tablet / landscape layout with sidebar
+            Row(modifier = Modifier.fillMaxWidth()) {
+                ReaderNavPane(
+                    nodes = nodes,
+                    selectedId = selectedId,
+                    onSelect = onSelect,
+                    modifier = Modifier.width(200.dp).fillMaxHeight(),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(SpacingSm)
+                                .testTag("list-toolbar"),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = unreadOnly,
+                                onCheckedChange = onUnreadOnly,
+                                modifier = Modifier.testTag("filter-unread"),
+                            )
+                            Text(unreadLabel, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        SortMenu(sort, onSort)
+                    }
+                    content()
+                }
+            }
         }
     }
 }

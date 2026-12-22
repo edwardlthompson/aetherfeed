@@ -23,9 +23,7 @@ function stripCrossOriginForTauri(): Plugin {
   return {
     name: "strip-crossorigin-for-tauri",
     transformIndexHtml(html) {
-      if (!(process.env.TAURI_ENV_PLATFORM || process.env.TAURI_PLATFORM)) {
-        return html;
-      }
+      // Always strip crossorigin attributes - required for Tauri WebView2 and standalone builds
       return html.replace(/\s+crossorigin(?:="[^"]*")?/g, "");
     },
   };

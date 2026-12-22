@@ -30,6 +30,7 @@ class SqlCipherVault(
                 databaseName,
             )
                 .openHelperFactory(factory)
+                .addMigrations(MIGRATION_1_2)
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
         database = db
@@ -50,6 +51,15 @@ class SqlCipherVault(
     }
 
     fun isOpen(): Boolean = database != null
+
+    private companion object {
+        val MIGRATION_1_2 =
+            object : androidx.room.migration.Migration(1, 2) {
+                override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE articles ADD COLUMN imageUrl TEXT")
+                }
+            }
+    }
 
     fun close() {
         database?.close()

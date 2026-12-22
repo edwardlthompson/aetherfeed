@@ -24,6 +24,12 @@ import org.aetherfeed.app.news.ArticleOpen
 import org.aetherfeed.app.news.ArticleTarget
 import org.aetherfeed.app.news.ReaderSettings
 import org.aetherfeed.app.ui.theme.SpacingMd
+import org.aetherfeed.app.ui.theme.starTint
+import org.aetherfeed.app.images.RemoteImage
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import org.aetherfeed.shared.domain.news.HtmlText
 
 /**
@@ -85,14 +91,31 @@ internal fun NewsArticleList(
                         null
                     }
                 },
-                leadingContent = if (unread) {
+                leadingContent = if (unread || article.imageUrl != null) {
                     {
-                        Text(
-                            text = stringResource(R.string.news_unread_marker),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(end = SpacingMd),
-                        )
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            if (unread) {
+                                Text(
+                                    text = stringResource(R.string.news_unread_marker),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(end = SpacingMd),
+                                )
+                            }
+                            if (article.imageUrl != null) {
+                                RemoteImage(
+                                    url = article.imageUrl,
+                                    contentDescription = null,
+                                    maxEdge = 256,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .testTag("news-thumb-${article.id}"),
+                                )
+                            }
+                        }
                     }
                 } else {
                     null
@@ -107,11 +130,7 @@ internal fun NewsArticleList(
                             contentDescription = stringResource(
                                 if (starred) R.string.news_star_remove_cd else R.string.news_star_add_cd,
                             ),
-                            tint = if (starred) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            tint = starTint(starred),
                         )
                     }
                 },

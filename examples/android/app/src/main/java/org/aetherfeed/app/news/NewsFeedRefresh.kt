@@ -11,7 +11,7 @@ object NewsFeedRefresh {
     suspend fun refresh(
         library: LibraryRepository,
         httpClient: NewsHttpClient,
-        limitFeeds: Int = 12
+        limitFeeds: Int = 40
     ) =
         withContext(Dispatchers.IO) {
             val feeds =

@@ -31,4 +31,23 @@ describe("createPodcastsChrome", () => {
     );
     expect(root.querySelector("audio")?.getAttribute("src")).toBe("https://cdn.ex/e1.mp3");
   });
+
+  it("renders .af-podcasts-art img when artworkUrl is present", () => {
+    createPodcastsChrome(root, {
+      shows: [{ url: "https://ex.test/pod.xml", title: "Show" }],
+      episodes: [
+        {
+          id: "e1",
+          showId: "https://ex.test/pod.xml",
+          title: "Artwork Ep",
+          enclosureUrl: "https://cdn.ex/e1.mp3",
+          artworkUrl: "https://cdn.ex/art.png",
+        },
+      ],
+      status: "ready",
+    });
+    const img = root.querySelector(".af-podcasts-art");
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute("src")).toBe("https://cdn.ex/art.png");
+  });
 });

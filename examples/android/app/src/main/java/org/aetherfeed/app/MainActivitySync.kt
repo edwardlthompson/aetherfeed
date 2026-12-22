@@ -8,6 +8,15 @@ import org.aetherfeed.app.sync.LanPoolSync
 import org.aetherfeed.app.sync.ReadReceiptSync
 import org.aetherfeed.app.sync.SubscriptionPoolSync
 
+/** Local feed change: publish to the Hermes pool, then push to the desktop LAN hub. */
+fun feedChangeHandler(
+    publishToPool: suspend () -> Unit,
+    syncLan: suspend () -> Unit,
+): suspend () -> Unit = {
+    publishToPool()
+    syncLan()
+}
+
 /** Shared pull/refresh/notify sequence for [MainActivity] onCreate/onResume. */
 suspend fun runLibrarySyncPass(
     libraryRepository: LibraryRepository,

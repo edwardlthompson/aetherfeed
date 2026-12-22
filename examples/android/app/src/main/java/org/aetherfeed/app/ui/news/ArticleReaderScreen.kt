@@ -125,6 +125,7 @@ fun ArticleReaderScreen(
                     Icon(
                         imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.Star,
                         contentDescription = starLabel,
+                        tint = org.aetherfeed.app.ui.theme.starTint(starred),
                     )
                 }
                 val parkLabel = stringResource(R.string.feed_reader_park_unread)

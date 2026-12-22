@@ -73,6 +73,11 @@ class SubscriptionPoolSync(
         val now = System.currentTimeMillis()
         val stamped =
             library.feeds().toPoolSubs().map { it.copy(updatedAt = now) }
+        // Read existing pool to preserve reads, stars, and playback lists
+        val existingDoc = when (val readResult = client.read()) {
+            is PoolClientResult.Ok -> readResult.document
+            else -> null
+        }
         when (
             val result =
                 client.write(
@@ -80,6 +85,9 @@ class SubscriptionPoolSync(
                         version = SubscriptionPoolCodec.VERSION,
                         updatedAt = now,
                         subs = stamped,
+                        reads = existingDoc?.reads ?: emptyList(),
+                        stars = existingDoc?.stars ?: emptyList(),
+                        playback = existingDoc?.playback ?: emptyList(),
                     ),
                 )
         ) {

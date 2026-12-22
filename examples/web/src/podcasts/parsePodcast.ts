@@ -2,6 +2,7 @@ import type { Episode } from "@aetherfeed/domain";
 
 export type ParsedPodcast = {
   showTitle: string;
+  artworkUrl?: string;
   episodes: Episode[];
 };
 
@@ -39,9 +40,26 @@ function enclosureUrl(block: string): string | undefined {
   return undefined;
 }
 
+function extractImageUrl(block: string): string | undefined {
+  // R10: Extract <itunes:image href="..."> from item or channel
+  const itunesImage = block.match(/<itunes:image\b[^>]*href=["']([^"']+)["']/i);
+  if (itunesImage?.[1]) return itunesImage[1].trim();
+
+  // Also support <image><url>...</url></image>
+  const imageTag = block.match(/<image\b[^>]*>([\s\S]*?)<\/image>/i);
+  if (imageTag?.[1]) {
+    const urlMatch = imageTag[1].match(/<url\b[^>]*>(["']?)([^"']*?)\1<\/url>/i);
+    if (urlMatch?.[2]) return urlMatch[2].trim();
+  }
+
+  return undefined;
+}
+
 export function parsePodcastFeed(xml: string, feedUrl: string): ParsedPodcast {
   const channel = xml.match(/<channel\b[^>]*>([\s\S]*?)<\/channel>/i)?.[1] ?? xml;
   const showTitle = tagText(channel, "title") || feedUrl;
+  // R10: Extract channel artwork from <itunes:image href="..."> or <image><url>...</url></image>
+  const channelArtwork = extractImageUrl(channel);
   const episodes: Episode[] = [];
   const itemRe = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
   let match: RegExpExecArray | null;
@@ -51,12 +69,15 @@ export function parsePodcastFeed(xml: string, feedUrl: string): ParsedPodcast {
     if (!audio) continue;
     const title = tagText(block, "title") || audio;
     const guid = tagText(block, "guid") || tagText(block, "link") || audio;
+    // R10: Extract per-item <itunes:image href="...">, fallback to channel artwork
+    const itemArtwork = extractImageUrl(block);
     episodes.push({
       id: guid,
       showId: feedUrl,
       title,
       enclosureUrl: audio,
+      artworkUrl: itemArtwork || channelArtwork,
     });
   }
-  return { showTitle, episodes };
+  return { showTitle, artworkUrl: channelArtwork, episodes };
 }

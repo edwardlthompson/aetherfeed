@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.widget.Toast
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
@@ -24,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -41,8 +45,12 @@ import org.aetherfeed.app.ui.theme.SpacingSm
 @Composable
 internal fun BooruPostDetail(
     post: BooruPost,
+    posts: List<BooruPost>,
+    currentIndex: Int,
     starred: Boolean,
     onBack: () -> Unit,
+    onNext: () -> Unit,
+    onPrev: () -> Unit,
     onToggleStar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -52,7 +60,24 @@ internal fun BooruPostDetail(
         modifier = modifier
             .fillMaxSize()
             .testTag("booru-detail")
-            .padding(SpacingMd),
+            .padding(SpacingMd)
+            .pointerInput(Unit) {
+                var offsetX = 0f
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        offsetX += dragAmount
+                    },
+                    onDragEnd = {
+                        if (offsetX > 50 && currentIndex < posts.lastIndex) {
+                            onNext()
+                        } else if (offsetX < -50 && currentIndex > 0) {
+                            onPrev()
+                        }
+                        offsetX = 0f
+                    },
+                )
+            },
     ) {
         ListItem(
             leadingContent = {
@@ -112,6 +137,35 @@ internal fun BooruPostDetail(
                 .padding(top = SpacingSm)
                 .testTag("booru-detail-tags"),
         )
+        // Position indicator
+        Text(
+            text = stringResource(R.string.booru_gallery_position, currentIndex + 1, posts.size),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier
+                .padding(top = SpacingSm)
+                .testTag("booru-position"),
+        )
+        Row(
+            modifier = Modifier.padding(top = SpacingSm),
+            horizontalArrangement = Arrangement.spacedBy(SpacingSm),
+        ) {
+            Button(
+                onClick = onPrev,
+                enabled = currentIndex > 0,
+                modifier = Modifier.testTag("booru-prev"),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Text(stringResource(R.string.booru_prev_cd))
+            }
+            Button(
+                onClick = onNext,
+                enabled = currentIndex < posts.lastIndex,
+                modifier = Modifier.testTag("booru-next"),
+            ) {
+                Text(stringResource(R.string.booru_next_cd))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
+            }
+        }
         Row(
             modifier = Modifier.padding(top = SpacingSm),
             horizontalArrangement = Arrangement.spacedBy(SpacingSm),

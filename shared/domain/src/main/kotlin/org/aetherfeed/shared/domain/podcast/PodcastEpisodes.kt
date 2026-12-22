@@ -21,6 +21,7 @@ data class PodcastEpisodeList(
     val showTitle: String?,
     val author: String?,
     val episodes: List<Episode>,
+    val imageUrl: String? = null,
 )
 
 private val OPTIONS = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
@@ -62,8 +63,9 @@ fun parsePodcastEpisodes(
     val meta = stripArtworkAndItems(channel)
     val showTitle = textOf(meta, TITLE_PATTERN)
     val author = textOf(meta, AUTHOR_PATTERN)
+    val showImage = showArtworkUrl(channel)
     if (maxEpisodes <= 0) {
-        return PodcastEpisodeList(showTitle, author, emptyList())
+        return PodcastEpisodeList(showTitle, author, emptyList(), showImage)
     }
 
     val dated = mutableListOf<Pair<Episode, Long>>()
@@ -86,6 +88,7 @@ fun parsePodcastEpisodes(
             durationMs = durationMs,
             publishedAt = publishedAt,
             localPath = null,
+            imageUrl = episodeArtworkUrl(block),
         )
         if (publishedAt != null) {
             dated += episode to publishedAt
@@ -96,8 +99,28 @@ fun parsePodcastEpisodes(
 
     // sortedByDescending is stable, so equally-dated items keep feed order.
     val ordered = dated.sortedByDescending { it.second }.map { it.first } + undated
-    return PodcastEpisodeList(showTitle, author, ordered.take(maxEpisodes))
+    return PodcastEpisodeList(showTitle, author, ordered.take(maxEpisodes), showImage)
 }
+
+private val ITUNES_IMAGE_HREF = Regex("""<itunes:image\b[^>]*?\bhref\s*=\s*["']([^"']+)["']""", OPTIONS)
+private val IMAGE_URL_TAG = Regex("""<url\b[^>]*>(.*?)</url>""", OPTIONS)
+
+private fun httpOnly(raw: String?): String? {
+    val url = raw?.let { HtmlText.decodeEntities(unwrapCdata(it)).trim() }.orEmpty()
+    return url.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
+}
+
+/** Show artwork: channel-level itunes:image href, else <image><url>. */
+private fun showArtworkUrl(channel: String): String? {
+    val head = ITEM_BLOCK.replace(channel, "")
+    ITUNES_IMAGE_HREF.find(head)?.let { httpOnly(it.groupValues[1])?.let { u -> return u } }
+    val image = IMAGE_BLOCK.find(head)?.value ?: return null
+    return httpOnly(IMAGE_URL_TAG.find(image)?.groupValues?.get(1))
+}
+
+/** Per-episode artwork (itunes:image on the item), null when absent. */
+private fun episodeArtworkUrl(block: String): String? =
+    ITUNES_IMAGE_HREF.find(block)?.let { httpOnly(it.groupValues[1]) }
 
 /** True when at least one item carries a usable audio enclosure (or media:content). */
 fun looksLikePodcast(xml: String): Boolean {

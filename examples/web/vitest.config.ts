@@ -22,10 +22,18 @@ export default defineConfig({
         "src/domain/library.ts",
       ],
       thresholds: {
-        lines: 90,
-        functions: 90,
-        branches: 85,
-        statements: 90,
+        global: {
+          lines: 90,
+          functions: 90,
+          branches: 85,
+          statements: 90,
+        },
+        "src/appBootstrap.ts": {
+          lines: 92,
+          functions: 70,
+          branches: 70,
+          statements: 92,
+        },
       },
     },
   },

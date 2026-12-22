@@ -58,6 +58,7 @@ class VaultDao(private val database: VaultDatabase) {
             publishedAt = article.publishedAt,
             summary = article.summary,
             localPath = article.localPath,
+            imageUrl = article.imageUrl,
         )
     }
 
@@ -69,6 +70,7 @@ class VaultDao(private val database: VaultDatabase) {
             publishedAt = article.publishedAt,
             summary = article.summary,
             localPath = article.localPath,
+            imageUrl = article.imageUrl,
             id = article.id,
         )
     }

@@ -10,7 +10,7 @@ use std::sync::{Mutex, OnceLock};
 use tauri::AppHandle;
 use tauri::Manager;
 
-pub const DEFAULT_PORT: u16 = 8787;
+pub const DEFAULT_PORT: u16 = 8797;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct HubMeta {
@@ -111,6 +111,45 @@ fn persist(state: &HubState) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn persist_pairing(state: &HubState, port: u16) -> Result<(), String> {
+    let dir = state
+        .data_dir
+        .lock()
+        .map_err(|_| "hub lock".to_string())?
+        .clone()
+        .ok_or_else(|| "hub data dir unset".to_string())?;
+    let passphrase = state
+        .passphrase
+        .lock()
+        .map_err(|_| "pass lock".to_string())?
+        .clone();
+    if passphrase.is_empty() {
+        return Ok(());
+    }
+    let urls = lan_urls(port);
+    // Pick best non-loopback LAN URL or fallback to loopback
+    let hub_url = urls
+        .iter()
+        .find(|u| !u.contains("127.0.0.1") && !u.contains("localhost"))
+        .cloned()
+        .unwrap_or_else(|| urls.first().cloned().unwrap_or_else(|| format!("http://127.0.0.1:{port}", port = port)));
+    let pairing = serde_json::json!({
+        "hubUrl": hub_url,
+        "passphrase": passphrase
+    });
+    let pairing_path = dir.join("lan-hub-pairing.json");
+    std::fs::write(
+        &pairing_path,
+        serde_json::to_string_pretty(&pairing).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn remove_pairing(dir: &Path) {
+    let _ = std::fs::remove_file(dir.join("lan-hub-pairing.json"));
 }
 
 fn load_from_disk(dir: &Path) -> Result<(), String> {
@@ -259,7 +298,7 @@ fn spawn_server(port: u16) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port);
     state.running.store(true, Ordering::SeqCst);
-    rt.spawn(async move {
+    let _handle = rt.spawn(async move {
         let listener = match tokio::net::TcpListener::bind(addr).await {
             Ok(l) => l,
             Err(e) => {
@@ -268,16 +307,31 @@ fn spawn_server(port: u16) -> Result<(), String> {
                 return;
             }
         };
-        loop {
-            let (stream, peer) = match listener.accept().await {
-                Ok(v) => v,
-                Err(_) => continue,
-            };
-            tokio::spawn(async move {
-                if let Err(err) = serve_conn(stream, peer).await {
-                    eprintln!("lan hub conn: {err}");
+        while hub().running.load(Ordering::SeqCst) {
+            // Use tokio::select! with timeout to allow checking running flag periodically
+            tokio::select! {
+                result = listener.accept() => {
+                    match result {
+                        Ok((stream, peer)) => {
+                            if !hub().running.load(Ordering::SeqCst) {
+                                break;
+                            }
+                            tokio::spawn(async move {
+                                if let Err(err) = serve_conn(stream, peer).await {
+                                    eprintln!("lan hub conn: {err}");
+                                }
+                            });
+                        }
+                        Err(_) => continue,
+                    }
                 }
-            });
+                _ = tokio::time::sleep(std::time::Duration::from_millis(100)) => {
+                    // Check running flag periodically to allow clean shutdown
+                    if !hub().running.load(Ordering::SeqCst) {
+                        break;
+                    }
+                }
+            }
         }
     });
     *state.runtime.lock().map_err(|_| "runtime lock")? = Some(rt);
@@ -399,7 +453,8 @@ pub fn lan_hub_start(app: AppHandle, passphrase: String, port: Option<u16>) -> R
     let _ = ensure_auth_salt(state)?;
     let bind_port = *state.port.lock().map_err(|_| "port lock")?;
     // Seed empty encrypted blob if missing so clients can open after first PUT.
-    if state.blob.lock().map_err(|_| "blob lock")?.is_none() {
+    let is_empty = state.blob.lock().map_err(|_| "blob lock")?.is_none();
+    if is_empty {
         let empty = seal_envelope(
             state.passphrase.lock().map_err(|_| "pass lock")?.as_str(),
             br#"{"version":2,"updatedAt":0,"subs":[],"reads":[],"stars":[],"playback":[]}"#,
@@ -409,23 +464,44 @@ pub fn lan_hub_start(app: AppHandle, passphrase: String, port: Option<u16>) -> R
     }
     persist(state)?;
     spawn_server(bind_port)?;
-    // Give the accept loop a moment to mark running.
-    std::thread::sleep(std::time::Duration::from_millis(50));
+    let _ = persist_pairing(state, bind_port);
     lan_hub_status(app)
 }
 
 #[tauri::command]
 pub fn lan_hub_stop() -> Result<HubStatus, String> {
     let state = hub();
+    if !state.running.load(Ordering::SeqCst) {
+        let port = *state.port.lock().map_err(|_| "port lock")?;
+        let etag = state.etag.lock().map_err(|_| "etag lock")?.clone();
+        let auth_salt_b64 = state.auth_salt_b64.lock().map_err(|_| "salt lock")?.clone();
+        return Ok(HubStatus {
+            running: false,
+            port,
+            etag,
+            auth_salt_b64,
+            lan_urls: vec![],
+        });
+    }
     state.running.store(false, Ordering::SeqCst);
-    // Drop runtime to abort accept loop.
-    let _ = state.runtime.lock().map_err(|_| "runtime lock")?.take();
+    // Shutdown the Tokio runtime properly to abort accept loop.
+    if let Some(rt) = state.runtime.lock().map_err(|_| "runtime lock")?.take() {
+        rt.shutdown_background();
+    }
+    // Remove pairing file on stop
+    if let Some(dir) = state.data_dir.lock().map_err(|_| "dir lock")?.clone() {
+        remove_pairing(&dir);
+    }
+    // Bind all values BEFORE constructing HubStatus to avoid double-lock deadlock
+    let port = *state.port.lock().map_err(|_| "port lock")?;
+    let etag = state.etag.lock().map_err(|_| "etag lock")?.clone();
+    let auth_salt_b64 = state.auth_salt_b64.lock().map_err(|_| "salt lock")?.clone();
     Ok(HubStatus {
         running: false,
-        port: *state.port.lock().map_err(|_| "port lock")?,
-        etag: state.etag.lock().map_err(|_| "etag lock")?.clone(),
-        auth_salt_b64: state.auth_salt_b64.lock().map_err(|_| "salt lock")?.clone(),
-        lan_urls: lan_urls(*state.port.lock().map_err(|_| "port lock")?),
+        port,
+        etag,
+        auth_salt_b64,
+        lan_urls: lan_urls(port),
     })
 }
 
@@ -454,7 +530,9 @@ pub fn boot_ephemeral(passphrase: &str, port: u16) -> Result<HubStatus, String> 
     *state.passphrase.lock().map_err(|_| "pass lock")? = passphrase.to_string();
     *state.port.lock().map_err(|_| "port lock")? = port;
     let _ = ensure_auth_salt(state)?;
-    if state.blob.lock().map_err(|_| "blob lock")?.is_none() {
+    // Extract is_empty check BEFORE entering the if block to avoid holding lock during crypto ops
+    let is_empty = state.blob.lock().map_err(|_| "blob lock")?.is_none();
+    if is_empty {
         let empty = seal_envelope(
             passphrase,
             br#"{"version":2,"updatedAt":0,"subs":[],"reads":[],"stars":[],"playback":[]}"#,
@@ -463,7 +541,6 @@ pub fn boot_ephemeral(passphrase: &str, port: u16) -> Result<HubStatus, String> 
         *state.etag.lock().map_err(|_| "etag lock")? = "1".into();
     }
     spawn_server(port)?;
-    std::thread::sleep(std::time::Duration::from_millis(80));
     let bind_port = *state.port.lock().map_err(|_| "port lock")?;
     Ok(HubStatus {
         running: state.running.load(Ordering::SeqCst),

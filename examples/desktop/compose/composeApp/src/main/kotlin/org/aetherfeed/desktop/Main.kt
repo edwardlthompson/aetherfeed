@@ -13,6 +13,12 @@ import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.SystemTray
 import java.awt.TrayIcon
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.nio.file.Paths
 import javax.swing.ImageIcon
 import org.aetherfeed.desktop.notify.DesktopNotificationPoster
 import org.aetherfeed.desktop.sync.LanHubHost
@@ -26,13 +32,74 @@ import org.aetherfeed.shared.vault.InMemoryVaultKeychain
 
 private const val WINDOW_WIDTH = 1100
 private const val WINDOW_HEIGHT = 760
+private const val LOCK_FILE_NAME = "aetherfeed.lock"
+
+/** Check if another instance is running using OS-level file locking. Returns true if we can acquire the lock. */
+private var fileLock: FileLock? = null
+private var lockChannel: FileChannel? = null
+private var lockFileRef: File? = null
+
+fun tryAcquireLock(): Boolean {
+    val appDataDir = Paths.get(System.getProperty("user.home"), ".aetherfeed").toFile()
+    if (!appDataDir.exists()) {
+        appDataDir.mkdirs()
+    }
+    val lockFile = File(appDataDir, LOCK_FILE_NAME)
+    
+    return try {
+        // Open file for reading and writing, create if not exists
+        val raf = RandomAccessFile(lockFile, "rw")
+        val channel = raf.channel
+        // Try to acquire an exclusive non-blocking lock
+        val lock = channel.tryLock()
+        if (lock != null) {
+            fileLock = lock
+            lockChannel = channel
+            lockFileRef = lockFile
+            // Write PID to lock file for debugging using ByteBuffer
+            val pidInfo = "${System.currentTimeMillis()}_${ProcessHandle.current().pid()}"
+            channel.truncate(0)
+            channel.write(ByteBuffer.wrap(pidInfo.toByteArray()))
+            true
+        } else {
+            raf.close()
+            false // Another instance holds the lock
+        }
+    } catch (e: java.io.IOException) {
+        false // If we can't acquire the lock, another instance may be running
+    }
+}
+
+/** Release the lock file when exiting. */
+fun releaseLock() {
+    try {
+        fileLock?.release()
+        lockChannel?.close()
+        lockFileRef?.delete()
+    } catch (e: Exception) {
+        // Ignore errors when releasing lock
+    } finally {
+        fileLock = null
+        lockChannel = null
+        lockFileRef = null
+    }
+}
 
 fun main() {
+    // Check for single-instance behavior
+    if (!tryAcquireLock()) {
+        println("Another instance of AetherFeed is already running.")
+        System.exit(1)
+    }
+    
     val keychain = InMemoryVaultKeychain()
     keychain.storeSecret("aetherfeed.vault.stub", byteArrayOf(0))
     val lanHub = LanHubHost()
     val vaultManager = DesktopVaultManager(keychain, DesktopVaultFile.defaultFile())
-    Runtime.getRuntime().addShutdownHook(Thread { vaultManager.close() })
+    Runtime.getRuntime().addShutdownHook(Thread { 
+        releaseLock()
+        vaultManager.close() 
+    })
 
     application {
         var themeMode by remember { mutableStateOf(ThemeMode.System) }

@@ -37,6 +37,7 @@ internal fun org.aetherfeed.shared.vault.Articles.toVaultDomain(): Article = Art
     publishedAt = publishedAt,
     summary = summary,
     localPath = localPath,
+    imageUrl = imageUrl,
 )
 
 internal fun Article.toVaultEntity(): org.aetherfeed.shared.vault.Articles = org.aetherfeed.shared.vault.Articles(
@@ -47,6 +48,7 @@ internal fun Article.toVaultEntity(): org.aetherfeed.shared.vault.Articles = org
     publishedAt = publishedAt,
     summary = summary,
     localPath = localPath,
+    imageUrl = imageUrl,
 )
 
 internal fun org.aetherfeed.shared.vault.Read_states.toVaultDomain(): ReadState = ReadState(

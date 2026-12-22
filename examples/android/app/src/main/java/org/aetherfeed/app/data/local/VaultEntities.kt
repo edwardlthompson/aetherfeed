@@ -24,6 +24,7 @@ data class ArticleEntity(
     val publishedAt: Long?,
     val summary: String?,
     val localPath: String?,
+    val imageUrl: String? = null,
 )
 
 @Entity(tableName = "article_bodies")

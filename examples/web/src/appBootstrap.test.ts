@@ -239,4 +239,117 @@ describe("bootstrapApp", () => {
     requireHandlers().onApplyUpdate?.();
     await vi.waitFor(() => expect(mockedApplyPwaUpdate).not.toHaveBeenCalled());
   });
+
+  it("auto-imports Compose seed feeds when pool is empty and refreshes content", async () => {
+    // Mock loadLocalPool to return empty subs
+    const lanPoolStorage = await import("./sync/lanPoolStorage");
+    vi.spyOn(lanPoolStorage, "loadLocalPool").mockReturnValue({ 
+      version: 1, 
+      updatedAt: Date.now(), 
+      playback: [],
+      subs: [], 
+      reads: [], 
+      stars: [] 
+    });
+
+    // Mock importComposeSeedFeeds to return > 0
+    const seedImport = await import("./sync/seedImport");
+    vi.spyOn(seedImport, "importComposeSeedFeeds").mockResolvedValue(5);
+
+    // Mock refresh functions
+    const newsRefresh = await import("./news/refreshNews");
+    const podcastRefresh = await import("./podcasts/refreshPodcasts");
+    vi.spyOn(newsRefresh, "refreshNewsArticles").mockResolvedValue([]);
+    vi.spyOn(podcastRefresh, "refreshPodcastEpisodes").mockResolvedValue([]);
+
+    const root = document.createElement("div");
+    bootstrapApp(root);
+
+    // Wait for the auto-import to complete and refresh functions to be called
+    await vi.waitFor(() => {
+      expect(seedImport.importComposeSeedFeeds).toHaveBeenCalled();
+      expect(newsRefresh.refreshNewsArticles).toHaveBeenCalled();
+      expect(podcastRefresh.refreshPodcastEpisodes).toHaveBeenCalled();
+    });
+  });
+
+  it("handles PWA update flow when service worker is available", async () => {
+    // Mock service worker registration
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        getRegistration: vi.fn(() => Promise.resolve({
+          update: vi.fn(() => Promise.resolve()),
+          ready: new Promise<void>(resolve => resolve()),
+        })),
+      },
+      writable: true,
+      configurable: true,
+    });
+
+    const root = document.createElement("div");
+    bootstrapApp(root);
+
+    // Wait for handlers to be captured
+    await vi.waitFor(() => expect(handlers).toBeDefined());
+
+    // Trigger the update handler
+    const handlersObj = requireHandlers();
+    await handlersObj.onApplyUpdate?.();
+
+    // Verify applyPwaUpdate was called
+    expect(mockedApplyPwaUpdate).toHaveBeenCalled();
+  });
+
+  it("syncs LAN pool on startup when hub URL and passphrase are configured", async () => {
+    // Mock lanClientPrefs to return valid config
+    const lanClientPrefs = await import("./sync/lanClientPrefs");
+    vi.spyOn(lanClientPrefs, "loadLanClientPrefs").mockReturnValue({
+      hubUrl: "http://localhost:8080",
+      passphrase: "test-passphrase",
+    });
+
+    // Mock syncLanPool to succeed
+    const lanPoolClient = await import("./sync/lanPoolClient");
+    vi.spyOn(lanPoolClient, "syncLanPool").mockResolvedValue({ version: 1, updatedAt: Date.now(), subs: [], reads: [], stars: [], playback: [] });
+
+    // Mock refresh functions on window
+    (window as any).refreshNewsArticles = vi.fn(() => Promise.resolve([]));
+    (window as any).refreshPodcastEpisodes = vi.fn(() => Promise.resolve([]));
+
+    const root = document.createElement("div");
+    bootstrapApp(root);
+
+    // Wait for sync to complete
+    await vi.waitFor(() => {
+      expect(lanPoolClient.syncLanPool).toHaveBeenCalled();
+    });
+  });
+
+  it("listens for Tauri open-settings event and shows settings panel", async () => {
+    // Mock Tauri environment
+    Object.defineProperty(window, "__TAURI__", {
+      configurable: true,
+      value: {
+        event: {
+          listen: vi.fn((event: string, handler: () => void) => {
+            if (event === "open-settings") {
+              // Simulate the event being triggered
+              handler();
+            }
+            return Promise.resolve(() => {});
+          }),
+        },
+      },
+    });
+
+    const root = document.createElement("div");
+    bootstrapApp(root);
+    await vi.waitFor(() => expect(handlers).toBeDefined());
+
+    // Check that the state was updated to show settings
+    const callsWithSettings = mockedCreateAppShell.mock.calls.some(
+      ([, state]) => state.showSettings === true && state.showAbout === false,
+    );
+    expect(callsWithSettings).toBe(true);
+  });
 });

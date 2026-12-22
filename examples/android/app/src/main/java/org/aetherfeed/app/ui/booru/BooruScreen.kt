@@ -64,15 +64,27 @@ fun BooruScreen(
     onToggleStar: (BooruPost) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selected by remember { mutableStateOf<BooruPost?>(null) }
-    val post = selected
+    var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    val visiblePosts = remember(posts, starredIds) { posts } // Use filtered list if needed
+    val post = selectedIndex?.let { visiblePosts.getOrNull(it) }
     val view = BooruRemoteView(posts = posts.size, detail = post?.remoteId ?: "")
     SideEffect { RemoteBridge.booruView = view }
-    if (post != null) {
+    val currentIdx = selectedIndex
+    if (post != null && currentIdx != null) {
         BooruPostDetail(
             post = post,
+            posts = visiblePosts,
+            currentIndex = currentIdx,
             starred = starredIds.contains(post.id),
-            onBack = { selected = null },
+            onBack = { selectedIndex = null },
+            onNext = {
+                val nextIndex = (currentIdx + 1).coerceAtMost(visiblePosts.lastIndex)
+                selectedIndex = nextIndex
+            },
+            onPrev = {
+                val prevIndex = (currentIdx - 1).coerceAtLeast(0)
+                selectedIndex = prevIndex
+            },
             onToggleStar = { onToggleStar(post) },
             modifier = modifier,
         )
@@ -80,7 +92,10 @@ fun BooruScreen(
         BooruPostGrid(
             posts = posts,
             starredIds = starredIds,
-            onPostOpen = { selected = it },
+            onPostOpen = { post ->
+                val index = visiblePosts.indexOfFirst { it.id == post.id }
+                if (index >= 0) selectedIndex = index
+            },
             onToggleStar = onToggleStar,
             modifier = modifier,
         )

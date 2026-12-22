@@ -648,6 +648,22 @@ body.af-reader-open .af-news-pane {
   width: 100%;
 }
 
+/* R11: Podcast artwork image styles */
+.af-podcasts-art {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: var(--af-radius-md);
+  background: var(--af-color-surface-variant);
+  margin-block-end: var(--af-space-sm);
+}
+
+.af-podcasts-art.is-missing {
+  background: var(--af-color-surface-variant);
+  opacity: 0.5;
+}
+
 .af-booru-pane {
   padding: var(--af-space-md);
   border: 1px solid var(--af-color-outline);

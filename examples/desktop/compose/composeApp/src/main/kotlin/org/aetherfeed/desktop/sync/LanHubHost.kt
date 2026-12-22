@@ -23,7 +23,7 @@ data class LanHubStatus(
 data class HubMetaResponse(
     val name: String = "AetherFeed LAN Hub",
     val version: String = "1.0",
-    val port: Int = 8787,
+    val port: Int = 8797,
     val supportsEncryption: Boolean = true,
 )
 
@@ -39,7 +39,7 @@ data class SyncEnvelope(
  */
 class LanHubHost : Closeable {
     private var server: NettyApplicationEngine? = null
-    private var currentPort: Int = 8787
+    private var currentPort: Int = 8797
     private var passphrase: String = ""
     private val storedPools = mutableMapOf<String, String>() // peerId -> ciphertext
 
@@ -53,7 +53,7 @@ class LanHubHost : Closeable {
     }
 
     /** Configure hub URL/port and passphrase before starting. */
-    fun configure(pass: String, port: Int = 8787) {
+    fun configure(pass: String, port: Int = 8797) {
         passphrase = pass
         currentPort = port
     }

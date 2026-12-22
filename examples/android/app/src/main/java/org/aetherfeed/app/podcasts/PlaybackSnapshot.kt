@@ -13,6 +13,8 @@ data class PlaybackSnapshot(
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     val error: String = "",
+    val speed: Float = 1f,
+    val artworkUrl: String = "",
 ) {
     fun progress(): Float {
         if (durationMs <= 0L) return 0f

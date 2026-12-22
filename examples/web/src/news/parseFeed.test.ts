@@ -37,4 +37,48 @@ describe("parseFeed", () => {
     expect(doc.articles[0].title).toBe("Beta");
     expect(doc.articles[0].url).toBe("https://ex.test/b");
   });
+
+  it("reads media:content with medium=image and no .jpg ext", () => {
+    const xml = `<?xml version="1.0"?><rss version="2.0"><channel>
+      <item><title>Media</title><link>https://ex.test/m</link>
+      <media:content url="https://cdn.ex/hero.webp" medium="image"/>
+      <description>Lead</description></item>
+    </channel></rss>`;
+    expect(parseFeed(xml, "https://ex.test/rss").articles[0].imageUrl).toBe(
+      "https://cdn.ex/hero.webp",
+    );
+  });
+
+  it("reads itunes:image", () => {
+    const xml = `<?xml version="1.0"?><rss version="2.0"><channel>
+      <item><title>ITunes</title><link>https://ex.test/i</link>
+      <itunes:image href="https://cdn.ex/artwork.png"/>
+      <description>Lead</description></item>
+    </channel></rss>`;
+    expect(parseFeed(xml, "https://ex.test/rss").articles[0].imageUrl).toBe(
+      "https://cdn.ex/artwork.png",
+    );
+  });
+
+  it("reads img in content:encoded", () => {
+    const xml = `<?xml version="1.0"?><rss version="2.0"><channel>
+      <item><title>Encoded</title><link>https://ex.test/e</link>
+      <content:encoded><![CDATA[<p>Text with <img src="https://cdn.ex/inline.gif"/></p>]]></content:encoded>
+    </item></channel></rss>`;
+    expect(parseFeed(xml, "https://ex.test/rss").articles[0].imageUrl).toBe(
+      "https://cdn.ex/inline.gif",
+    );
+  });
+
+  it("falls back to channel image url when item has no image", () => {
+    const xml = `<?xml version="1.0"?><rss version="2.0"><channel>
+      <title>Channel</title><link>https://ex.test/</link>
+      <image><url>https://cdn.ex/channel.jpg</url></image>
+      <item><title>NoImg</title><link>https://ex.test/n</link>
+      <description>Plain text</description></item>
+    </channel></rss>`;
+    expect(parseFeed(xml, "https://ex.test/rss").articles[0].imageUrl).toBe(
+      "https://cdn.ex/channel.jpg",
+    );
+  });
 });

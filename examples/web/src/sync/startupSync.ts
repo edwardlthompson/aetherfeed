@@ -6,5 +6,8 @@ export async function syncLanPoolOnStartup(): Promise<boolean> {
   const { hubUrl, passphrase } = loadLanClientPrefs();
   if (!hubUrl || !passphrase.trim()) return false;
   await syncLanPool(hubUrl, passphrase);
+  // Trigger refresh of RSS articles and podcast episodes after sync (fail-soft)
+  (window as any).refreshNewsArticles?.().catch(() => {});
+  (window as any).refreshPodcastEpisodes?.().catch(() => {});
   return true;
 }

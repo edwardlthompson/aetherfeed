@@ -55,6 +55,19 @@ export function createPodcastsChrome(root: HTMLElement, opts: PodcastsChromeOpti
     const item = document.createElement("li");
     item.className = "af-podcasts-item";
     item.dataset.testid = `podcast-episode-${episode.id}`;
+    // R11: Add artwork image next to title
+    if (episode.artworkUrl) {
+      const artImg = document.createElement("img");
+      artImg.className = "af-podcasts-art";
+      artImg.src = episode.artworkUrl;
+      artImg.alt = `${episode.title} cover art`;
+      artImg.loading = "lazy";
+      artImg.onerror = () => {
+        artImg.classList.add("is-missing");
+        artImg.alt = t("podcasts.no_artwork");
+      };
+      item.append(artImg);
+    }
     const name = document.createElement("p");
     name.className = "af-podcasts-item-title";
     name.textContent = episode.title;

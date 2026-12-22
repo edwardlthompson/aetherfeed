@@ -14,7 +14,7 @@ import androidx.room.TypeConverters
         TagEntity::class,
         PlaybackEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(VaultConverters::class)
