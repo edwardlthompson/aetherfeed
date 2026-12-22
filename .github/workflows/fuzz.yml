@@ -25,10 +25,11 @@ jobs:
         run: |
           # Generate fuzz test inputs for FeedParsers
           echo "Fuzz testing feed parsers with edge cases..."
-          cd examples/android/app
+          cd examples/android
+          chmod +x gradlew
           
           # Test malformed XML, oversized feeds, invalid MIME types
-          ./gradlew testDebugUnitTest --tests "*FeedParser*Test"
+          ./gradlew testDebugUnitTest --tests "*FeedParser*Test" --no-daemon
           
       - name: Report Results
         if: always()

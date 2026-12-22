@@ -31,21 +31,20 @@ jobs:
       - name: Build Desktop App
         run: |
           cd examples/desktop/compose
-          ./gradlew :composeApp:run # Use assemble or build for packaging
+          chmod +x gradlew
+          ./gradlew :composeApp:assemble --no-daemon
 
       - name: Generate SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.20.6
         with:
-          artifact-name: aetherfeed-desktop-${{ github.ref_name }}-sbom.json
-
-      - name: Sign Artifacts (cosign)
-        uses: sigstore/cosign-installer@v3
+          format: cyclonedx-json
+          output-file: sbom-desktop.cyclonedx.json
 
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            sbom.json
+            sbom-desktop.cyclonedx.json
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

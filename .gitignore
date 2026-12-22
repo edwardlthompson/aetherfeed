@@ -96,7 +96,13 @@ scratchpad.md
 .cursor/handoff-*.md
 upgrade-verify*.out
 *.out
+*.err
 *-out.txt
+*_out.txt
+*-test.txt
+android_release_*.txt
+\$null
+.iris/
 desktop_tasks.txt
 .cursor-session-state.json
 

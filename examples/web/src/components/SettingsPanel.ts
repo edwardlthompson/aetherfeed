@@ -73,7 +73,7 @@ export function createSettingsPanel(callbacks: SettingsPanelCallbacks): HTMLElem
       </div>
       <p data-lan-urls aria-live="polite">${t("settings.lan_hub.urls")}: —</p>
       <div style="display:flex;gap:0.5ch;align-items:center">
-        <button type="button" data-lan-copy-urls aria-label="Copy LAN Hub URLs">📋 Copy URLs</button>
+        <button type="button" data-lan-copy-urls aria-label="Copy URLs (LAN Hub)">📋 Copy URLs</button>
       </div>
       <p class="af-settings-hint">${t("settings.lan_hub.client_hint")}</p>
       <label>
@@ -128,29 +128,21 @@ export function createSettingsPanel(callbacks: SettingsPanelCallbacks): HTMLElem
       togglePassBtn.textContent = passEl.type === "password" ? "👁" : "🙈";
     });
   }
-
-  // Copy URLs button
   if (copyUrlsBtn && urlsEl) {
     copyUrlsBtn.addEventListener("click", async () => {
       const text = urlsEl.textContent || "";
-      if (text.includes(":") && !text.endsWith("—")) {
-        try {
-          await navigator.clipboard.writeText(text.replace(/.*?:\s*/, ""));
-          copyUrlsBtn.textContent = "✓ Copied!";
-          setTimeout(() => { copyUrlsBtn.textContent = "📋 Copy URLs"; }, 1500);
-        } catch {
-          copyUrlsBtn.textContent = "✗ Failed";
-          setTimeout(() => { copyUrlsBtn.textContent = "📋 Copy URLs"; }, 1500);
-        }
+      if (!text.includes(":") || text.endsWith("—")) return;
+      try {
+        await navigator.clipboard.writeText(text.replace(/.*?:\s*/, ""));
+        copyUrlsBtn.textContent = "✓ Copied!";
+      } catch {
+        copyUrlsBtn.textContent = "✗ Failed";
       }
+      setTimeout(() => { copyUrlsBtn.textContent = "📋 Copy URLs"; }, 1500);
     });
   }
-
   const renderHub = (status: LanHubStatus | null) => {
-    if (!urlsEl || !statusEl) return;
-    if (!status) {
-      return;
-    }
+    if (!urlsEl || !statusEl || !status) return;
     urlsEl.textContent = `${t("settings.lan_hub.urls")}: ${status.lanUrls.join(" · ") || "—"}`;
     if (status.running && clientUrlEl && !clientUrlEl.value.trim()) {
       clientUrlEl.value =

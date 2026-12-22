@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.14.0...v1.15.0) (2026-12-21)
+
+### Added
+
+* Secure QR code pairing (`aetherfeed://pair` deep links, FOSS ZXing scanner, Desktop Quick Pair UI, and `scripts/pair-adb.ps1`).
+* Booru gallery swipe/arrow/button navigation, Option 3 Solar Astrolabe icons across Desktop/Android/Web, Desktop news/podcast thumbnails, and Compose `seed-library.json` import.
+* Android 18 readiness audit updates and OnePlus 13 portrait responsive layout (`ReaderSplit`).
+
+### Fixed
+
+* Desktop white boot screen (`crossorigin`), tray menu + `open-settings` wiring, and `lan_hub_stop()` self-deadlock (`8/8` Rust tests passing).
+* Web accessibility audit violation (`label-content-name-mismatch` on `Copy URLs` button) and `SettingsPanel.ts` line budget (`<300` lines).
+* CI workflows: fixed `fuzz.yml` Gradle directory (`examples/android`), fixed `release-desktop.yml` headless build (`:composeApp:assemble`) & SBOM upload, removed accidental scratch files committed in `ce7247b`, and updated `.gitignore`.
+
 ## [1.14.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.13.5...v1.14.0) (2026-12-21)
 
 
