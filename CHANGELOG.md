@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.14.0...v1.15.0) (2026-12-22)
+
+
+### Added
+
+* complete QR pairing, Android 18 readiness, booru support, and desktop improvements ([ce7247b](https://github.com/edwardlthompson/aetherfeed/commit/ce7247b2030d78f008287821c837e58ad554867b))
+
+
+### Fixed
+
+* **ci:** pin codeql-action to v4.39.7 and trim Android signing env vars ([51b2940](https://github.com/edwardlthompson/aetherfeed/commit/51b29405b1dc1e84d67b64fcb6d5ec8bdd15e36e))
+
 ## [Unreleased]
 
 ## [1.14.0](https://github.com/edwardlthompson/aetherfeed/compare/v1.13.5...v1.14.0) (2026-12-21)
